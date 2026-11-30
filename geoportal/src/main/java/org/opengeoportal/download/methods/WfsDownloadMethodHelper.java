@@ -80,8 +80,9 @@ public class WfsDownloadMethodHelper implements PerLayerDownloadMethodHelper {
 		Map<String, String> describeLayerInfo = null;
 		try {
 			describeLayerInfo = OwsInfo.findWfsInfo(layerRequest.getOwsInfo()).getInfoMap();
-			assert describeLayerInfo.containsKey("geometryColumn");
-			assert describeLayerInfo.containsKey("nameSpace");
+			if (!describeLayerInfo.containsKey("geometryColumn") || !describeLayerInfo.containsKey("nameSpace")) {
+				throw new IllegalStateException("WFS info on the layer request is incomplete");
+			}
 		} catch (Exception e){
 			try {
 				logger.debug("Requesting additional info from WFS server.");
@@ -94,7 +95,9 @@ public class WfsDownloadMethodHelper implements PerLayerDownloadMethodHelper {
 			}
 		}
 
-		assert describeLayerInfo != null;
+		if (describeLayerInfo == null) {
+			throw new RequestCreationException("unable to retrieve WFS info");
+		}
 		if (describeLayerInfo.containsKey("geometryColumn") && describeLayerInfo.containsKey("nameSpace")) {
 			String geometryColumn = describeLayerInfo.get("geometryColumn");
 			String nameSpace = describeLayerInfo.get("nameSpace");
@@ -147,7 +150,9 @@ public class WfsDownloadMethodHelper implements PerLayerDownloadMethodHelper {
 		} catch (MalformedURLException e) {
 			e.printStackTrace();
 		}
-		assert url != null;
+		if (url == null) {
+			throw new RequestCreationException("no WFS URL for this layer");
+		}
 		return List.of(url);
 	}
 }
