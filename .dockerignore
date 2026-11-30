@@ -1,0 +1,4 @@
+# Only geoportal/pom.xml and geoportal/src go into the image build.
+*
+!geoportal/pom.xml
+!geoportal/src
