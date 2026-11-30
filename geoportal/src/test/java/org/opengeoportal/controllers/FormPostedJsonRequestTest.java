@@ -6,8 +6,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.opengeoportal.controllers.JqueryFormPost.postedLikeJquery;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -25,18 +24,15 @@ import org.opengeoportal.proxy.ImageRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * The frontend posts download and image requests as raw JSON with jQuery's default content type,
  * application/x-www-form-urlencoded. The JSON then arrives as a form field name with no value, and
- * the body Spring passes on ends with "=". These tests send the requests the same way, with the CSRF
- * token in a header as main.js does. MockMvc doesn't parse a form body into parameters the way Tomcat
- * does, so {@link #postedLikeJquery} adds the parameter Tomcat would: the JSON as a name, no value.
+ * the body Spring passes on ends with "=". These tests send the requests the same way, using
+ * {@link JqueryFormPost}.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -101,11 +97,4 @@ class FormPostedJsonRequestTest {
         assertEquals("EPSG:3857", parsed.getValue().getSrs());
     }
 
-    /** A POST of raw JSON with jQuery's default form content type, as Tomcat presents it. */
-    private static MockHttpServletRequestBuilder postedLikeJquery(String url, String json) {
-        return post(url).with(csrf().asHeader())
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .content(json)
-                .param(json, "");
-    }
 }
