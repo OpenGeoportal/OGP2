@@ -1,11 +1,7 @@
 package org.opengeoportal.search;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -15,9 +11,7 @@ import org.opengeoportal.security.LayerPermissionEvaluator;
 import org.opengeoportal.service.SearchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
@@ -30,31 +24,22 @@ import org.springframework.test.context.ActiveProfiles;
  */
 @SpringBootTest
 @ActiveProfiles("test")
+@Import(StubSearchClientConfig.class)
 class LayerPermissionFilterTest {
 
-    @TestConfiguration
-    static class MockSearchClientConfig {
-        @Bean
-        @Primary
-        SearchClient mockSearchClient() {
-            return mock(SearchClient.class);
-        }
-    }
-
     @Autowired
-    SearchClient searchClient;
+    StubSearchResults stubSearchResults;
 
     @Autowired
     SearchService searchService;
 
     @BeforeEach
-    void stubSearchResults() throws Exception {
-        // Mutable, like the Solr results: @PostFilter removes entries in place.
-        List<OGPRecord> docs = new ArrayList<>(List.of(
+    void stubSearchResults() {
+        stubSearchResults.clear();
+        stubSearchResults.setRecords(List.of(
                 layerRecord("Harvard.Public", "Harvard", "Public"),
                 layerRecord("Tufts.Restricted", "Tufts", "Restricted"),
                 layerRecord("Harvard.Restricted", "Harvard", "Restricted")));
-        when(searchClient.ogpRecordSearch(any())).thenReturn(new PortalSearchResponse(docs, 0, docs.size(), docs.size()));
     }
 
     @Test
