@@ -102,12 +102,6 @@
 			<scope>test</scope>
 		</dependency>
 
-		<dependency>
-			<groupId>eu.michael-simons</groupId>
-			<artifactId>wro4j-spring-boot-starter</artifactId>
-			<version>0.11.4</version>
-		</dependency>
-
 
 		<dependency>
 			<groupId>org.apache.solr</groupId>

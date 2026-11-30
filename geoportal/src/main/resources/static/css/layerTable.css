@@ -8,11 +8,11 @@ layer view
 }
 
 .expanded {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -92px -115px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -92px -115px transparent;
 }
 
 .notExpanded {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -83px -63px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -83px -63px transparent;
 }
 
 div.cartCheckBox.button > label > div.checkBox {
@@ -25,21 +25,21 @@ div.cartCheckBox.button > label > div.checkBox {
 }
 
 .notInCart {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -102px -13px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -102px -13px transparent;
 }
 
 .inCart {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -130px -13px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -130px -13px transparent;
 }
 
 .viewLibraryRecordControl {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -131px -35px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -131px -35px transparent;
     height: 17px;
     width: 17px;
 }
 
 .viewMetadataControl {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -131px -35px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -131px -35px transparent;
     height: 17px;
     width: 17px;
 }
@@ -55,7 +55,7 @@ input[type=checkbox] + label > div.checkLabel {
 }
 
 input[type=checkbox] + label > div.checkBox {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -61px -89px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -61px -89px transparent;
     width: 25px;
     height: 15px;
     margin-left: 7px;
@@ -64,35 +64,35 @@ input[type=checkbox] + label > div.checkBox {
 }
 
 input[type=checkbox]:checked + label > div.checkBox {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -84px -89px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -84px -89px transparent;
 }
 
 .checkOff {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -61px -89px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -61px -89px transparent;
     width: 25px;
     height: 17px;
 }
 
 .checkOn {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -84px -89px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -84px -89px transparent;
     width: 25px;
     height: 17px;
 }
 
 .loginButton {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -67px -12px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -67px -12px transparent;
     width: 25px;
     height: 17px;
 }
 
 .previewLink {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -110px -89px rgba(0, 0, 0, 0);
+    background: url("../media/ogp-sprite.png") no-repeat scroll -110px -89px rgba(0, 0, 0, 0);
     height: 17px;
     width: 25px;
 }
 
 .previewNA {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -31px -13px rgba(0, 0, 0, 0);
+    background: url("../media/ogp-sprite.png") no-repeat scroll -31px -13px rgba(0, 0, 0, 0);
     height: 17px;
     width: 25px;
 }
@@ -114,7 +114,7 @@ Backbone table view
 ***************/
 
 .cartIconTable {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -102px -62px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -102px -62px transparent;
     height: 17px;
     width: 17px;
 }

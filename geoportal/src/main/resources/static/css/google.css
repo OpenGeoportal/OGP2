@@ -18,7 +18,7 @@ div.googleLogo a > div {
 }
 
 .poweredByGoogleAttr {
-    background: url("../static/media/powered-by-google/powered-by-google-on-white.png") no-repeat scroll 0 0 #FFFFFF;
+    background: url("../media/powered-by-google/powered-by-google-on-white.png") no-repeat scroll 0 0 #FFFFFF;
     float: right;
     height: 20px;
     width: 110px;
@@ -26,7 +26,7 @@ div.googleLogo a > div {
 
 .olControlOverviewMapExtentRectangle {
     overflow: hidden;
-    background-image: url("../static/media/blank.gif");
+    background-image: url("../media/blank.gif");
     cursor: move;
     border: 2px dotted red;
 }

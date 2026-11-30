@@ -2,7 +2,7 @@
 
 
 #logoGraphic {
-		background: url("../static/media/OGP_logo.png") repeat scroll 0 -5px rgba(0, 0, 0, 0);
+	background: url("../media/OGP_logo.png") no-repeat scroll 0 -5px rgba(0, 0, 0, 0);
 		height: 50px;
 		width: 50px;
 		padding: 2px;
@@ -11,11 +11,14 @@
 #logo > div {
     display: inline-block;
     vertical-align: top;
+	padding: 0 3px;
 }
 
 #logo > div.logoText {
 	margin-left: -9px;
 }
+
+
 /*
 #footerLogos .institutionLogo {
 	background: url("../media/ogp-institutions.png") no-repeat scroll -9px

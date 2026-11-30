@@ -286,7 +286,7 @@ resize arrows
 }
 
 .arrow_buttons .arrow_left {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll 0 -58px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll 0 -58px transparent;
     width: 30px;
     height: 26px;
     display: inline-block;
@@ -296,14 +296,14 @@ resize arrows
 }
 
 .arrow_buttons .arrow_separator {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -29px -58px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -29px -58px transparent;
     width: 10px;
     height: 26px;
     display: inline-block;
 }
 
 .arrow_right {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -39px -58px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -39px -58px transparent;
     width: 27px;
     height: 26px;
     display: block;
@@ -311,7 +311,7 @@ resize arrows
 }
 
 .arrow_buttons .arrow_right {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -39px -58px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -39px -58px transparent;
     display: inline-block;
     margin-top: 1px;
     vertical-align: top;

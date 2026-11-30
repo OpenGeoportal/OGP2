@@ -15,7 +15,7 @@
 Info Bubble
 *************/
 .closeBubble {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -66px -114px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -66px -114px transparent;
     width: 20px;
     height: 20px;
     float: right;
