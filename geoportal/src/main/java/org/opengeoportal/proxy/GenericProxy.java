@@ -1,7 +1,7 @@
 package org.opengeoportal.proxy;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public interface GenericProxy {
 	public void proxyRequest(HttpServletRequest request, HttpServletResponse response, String remoteUrl);

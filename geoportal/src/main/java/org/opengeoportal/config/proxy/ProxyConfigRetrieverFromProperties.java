@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonParseException;
+import tools.jackson.core.exc.StreamReadException;
 import org.opengeoportal.config.exception.ConfigException;
 import org.opengeoportal.utilities.LocationFieldUtils;
 import org.opengeoportal.utilities.OgpUtils;
@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 
 @Component
 public class ProxyConfigRetrieverFromProperties implements ProxyConfigRetriever {
@@ -120,7 +120,7 @@ public class ProxyConfigRetrieverFromProperties implements ProxyConfigRetriever 
 	}
 
 	@Override
-	public String getInternalUrl(String type, String repository, String accessLevel, String locationField) throws ConfigException, JsonParseException {
+	public String getInternalUrl(String type, String repository, String accessLevel, String locationField) throws ConfigException, StreamReadException {
 		String url = null;
 		if (hasProxy(type, repository, accessLevel)){
 			url =  getInternalProxyUrl(type, repository, accessLevel);

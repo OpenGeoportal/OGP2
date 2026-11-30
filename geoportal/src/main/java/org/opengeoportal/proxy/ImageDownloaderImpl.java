@@ -13,7 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.AsyncResult;
+import java.util.concurrent.CompletableFuture;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -42,7 +42,7 @@ public class ImageDownloaderImpl implements ImageDownloader {
 			logger.debug(contentType);
 			if (contentType.toLowerCase().contains("png")){
 				FileUtils.copyInputStreamToFile(is, tempFile);
-				return new AsyncResult<File>(tempFile);
+				return CompletableFuture.completedFuture(tempFile);
 
 			} else {
 					if ((contentType.toLowerCase().contains("xml"))||(contentType.toLowerCase().contains("html"))||
@@ -72,7 +72,7 @@ public class ImageDownloaderImpl implements ImageDownloader {
 			logger.debug(contentType);
 			if (contentType.toLowerCase().contains("png")){
 				FileUtils.copyInputStreamToFile(is, tempFile);
-				return new AsyncResult<File>(tempFile);
+				return CompletableFuture.completedFuture(tempFile);
 
 			} else {
 				if ((contentType.toLowerCase().contains("xml"))||(contentType.toLowerCase().contains("html"))||

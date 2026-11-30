@@ -1,25 +1,35 @@
 package org.opengeoportal.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
+import org.springframework.security.access.expression.method.MethodSecurityExpressionHandler;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.ldap.DefaultSpringSecurityContextSource;
+import org.springframework.security.ldap.authentication.BindAuthenticator;
+import org.springframework.security.ldap.authentication.LdapAuthenticationProvider;
+import org.springframework.security.ldap.search.FilterBasedLdapUserSearch;
 import org.springframework.security.ldap.userdetails.UserDetailsContextMapper;
-import org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 @Configuration
 @EnableWebSecurity
-@EnableGlobalMethodSecurity(securedEnabled = true, prePostEnabled = true)
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+@EnableMethodSecurity(securedEnabled = true)
+public class WebSecurityConfig {
 
     @Value("${login.method:}")
     String loginMethod;
@@ -39,71 +49,74 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     @Value("${login.ldap.url:}")
     String ldapUrl;
 
+    /**
+     * Builds the authentication manager for the configured login method ({@code in_memory} or
+     * {@code ldap}). {@link FormLoginService} authenticates with it directly.
+     */
     @Bean
-    @Override
-    public AuthenticationManager authenticationManagerBean() throws Exception {
-        return super.authenticationManagerBean();
-    }
-
-    @Autowired
-    LayerPermissionEvaluator layerPermissionEvaluator;
-
-    @Autowired
-    @Qualifier("ogpUserDetailsContextMapper")
-    UserDetailsContextMapper userDetailsContextMapper;
-
-    @Override
-    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        // we can build the appropriate authmanager based on config
+    public AuthenticationManager authenticationManager(
+            @Qualifier("ogpUserDetailsContextMapper") UserDetailsContextMapper userDetailsContextMapper) {
         if (loginMethod.isBlank()) {
-            throw new Exception("login.method must be set");
+            throw new IllegalStateException("login.method must be set");
         }
-        if (loginMethod.trim().equalsIgnoreCase("in_memory")) {
+        String method = loginMethod.trim();
+        if (method.equalsIgnoreCase("in_memory")) {
             if (inMemoryUser.isBlank() || inMemoryPass.isBlank()) {
-                throw new Exception("username and password must be set for InMemory Authentication");
+                throw new IllegalStateException("username and password must be set for InMemory Authentication");
             }
-            auth.inMemoryAuthentication()
-                    .withUser(inMemoryUser).password("{noop}" + inMemoryPass)
-                    .authorities("ROLE_USER");
-        } else if (loginMethod.trim().equalsIgnoreCase("ldap")) {
-            if (ldapUrl.isBlank()){
-                throw new Exception("login.ldap.url is required to use ldap authentication");
-            }
-            auth.ldapAuthentication()
-                    .userDetailsContextMapper(userDetailsContextMapper)
-                    .userSearchFilter(userSearchFilter)
-                    .contextSource()
-                    .url(ldapUrl);
+            InMemoryUserDetailsManager users = new InMemoryUserDetailsManager(
+                    User.withUsername(inMemoryUser).password("{noop}" + inMemoryPass).authorities("ROLE_USER").build());
+            return new ProviderManager(new DaoAuthenticationProvider(users));
         }
+        if (method.equalsIgnoreCase("ldap")) {
+            if (ldapUrl.isBlank()) {
+                throw new IllegalStateException("login.ldap.url is required to use ldap authentication");
+            }
+            DefaultSpringSecurityContextSource contextSource = new DefaultSpringSecurityContextSource(ldapUrl);
+            contextSource.afterPropertiesSet();
+            BindAuthenticator authenticator = new BindAuthenticator(contextSource);
+            authenticator.setUserSearch(new FilterBasedLdapUserSearch("", userSearchFilter, contextSource));
+            LdapAuthenticationProvider provider = new LdapAuthenticationProvider(authenticator);
+            provider.setUserDetailsContextMapper(userDetailsContextMapper);
+            return new ProviderManager(provider);
+        }
+        throw new IllegalStateException("Unknown login.method: " + loginMethod);
     }
 
-    @Override
-    public void configure(WebSecurity web) throws Exception {
-        DefaultWebSecurityExpressionHandler handler = new DefaultWebSecurityExpressionHandler();
+    /** Where {@link FormLoginService} saves the logged-in user so later requests in the session see it. */
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
+    /** Lets {@code hasPermission(...)} in method security annotations use {@link LayerPermissionEvaluator}. */
+    @Bean
+    static MethodSecurityExpressionHandler methodSecurityExpressionHandler(LayerPermissionEvaluator layerPermissionEvaluator) {
+        DefaultMethodSecurityExpressionHandler handler = new DefaultMethodSecurityExpressionHandler();
         handler.setPermissionEvaluator(layerPermissionEvaluator);
-        web.expressionHandler(handler);
-
-        web.ignoring()
-                .antMatchers("/resources/**")
-                .antMatchers("/javascript/**")
-                .antMatchers("/css/**")
-                .antMatchers("/media/**");
+        return handler;
     }
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-        http.sessionManagement().sessionCreationPolicy(SessionCreationPolicy.ALWAYS)
-                .and()
-                .authorizeRequests()
-                .antMatchers("/restricted/**").authenticated()
-                .anyRequest().permitAll()
-                .and()
-                .logout()
-                .logoutUrl("/logout")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
-                .logoutSuccessUrl("/logoutResponse")
-                .and().cors();
+    @Bean
+    public WebSecurityCustomizer staticResourcesBypassSecurity() {
+        return web -> web.ignoring().requestMatchers("/javascript/**", "/css/**", "/media/**");
     }
 
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository)
+            throws Exception {
+        http
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.ALWAYS))
+                .securityContext(context -> context.securityContextRepository(securityContextRepository))
+                .authorizeHttpRequests(requests -> requests
+                        .requestMatchers("/restricted/**").authenticated()
+                        .anyRequest().permitAll())
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
+                        .logoutSuccessUrl("/logoutResponse"))
+                .cors(Customizer.withDefaults());
+        return http.build();
+    }
 }

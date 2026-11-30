@@ -17,11 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Java 11 matches the servers the 3.0.x releases run on.
+      # Spring Boot 4 needs Java 17 or later; the servers will run Java 21.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '11'
+          java-version: '21'
           cache: maven
 
       - name: Build and test

@@ -22,7 +22,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.AsyncResult;
+import java.util.concurrent.CompletableFuture;
 import org.springframework.stereotype.Component;
 
 
@@ -57,7 +57,7 @@ public class DownloadPackagerImpl implements DownloadPackager {
 		DownloadRequest downloadRequest = requestStatusManager.getDownloadRequest(requestId);
 		if (!downloadRequest.isReadyForPackaging()){
 			logger.debug("Request is not yet complete; not ready to package.");
-			return new AsyncResult<Boolean>(false);
+			return CompletableFuture.completedFuture(false);
 		}
 		List<LayerRequest> layerList = new ArrayList<LayerRequest>();
 		List<MethodLevelDownloadRequest> requests = downloadRequest.getRequestList();
@@ -76,7 +76,7 @@ public class DownloadPackagerImpl implements DownloadPackager {
 			throw new DownloadPackagingException(e.getMessage());
 		}
 		downloadRequest.setDownloadPackage(zipArchive);
-		return new AsyncResult<Boolean>(true);
+		return CompletableFuture.completedFuture(true);
 	}
 	
 	private Set<File> getFilesToPackage(List<LayerRequest> layers) throws DownloadPackagingException {
