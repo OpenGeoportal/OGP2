@@ -29,7 +29,7 @@ preview controls
 }
 
 .sliderArrow {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -65px -65px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -65px -65px transparent;
     border-bottom: 1px solid #aaaaaa;
     border-radius: 0 3px 3px 0;
     border-right: 1px solid #aaaaaa;
@@ -164,7 +164,7 @@ div.colorCell.colorCellSelected {
 
 .zoomToLayerControl {
     left: 86px;
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -9px -90px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -9px -90px transparent;
     height: 17px;
     width: 17px;
     top: 1px;
@@ -178,9 +178,9 @@ div.colorCell.colorCellSelected {
 }
 
 .attributeInfoControlOn {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -115px -115px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -115px -115px transparent;
 }
 
 .attributeInfoControlOff {
-    background: url("../static/media/ogp-sprite.png") no-repeat scroll -36px -90px transparent;
+    background: url("../media/ogp-sprite.png") no-repeat scroll -36px -90px transparent;
 }
