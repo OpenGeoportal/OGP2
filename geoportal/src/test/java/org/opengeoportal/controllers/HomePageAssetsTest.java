@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @ActiveProfiles("test")
 class HomePageAssetsTest {
 
-    private static final Pattern LOCAL_ASSET = Pattern.compile("(?:href|src)=\"((?:css|javascript)/[^\"]+)\"");
+    private static final Pattern LOCAL_ASSET = Pattern.compile("(?:href|src)=\"((?:css|javascript|local)/[^\"]+)\"");
 
     @Autowired
     MockMvc mockMvc;
