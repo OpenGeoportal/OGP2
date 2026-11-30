@@ -1,6 +1,5 @@
 package org.opengeoportal.controllers;
 
-import java.net.URLDecoder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -9,6 +8,7 @@ import org.opengeoportal.proxy.ImageHandler;
 import org.opengeoportal.proxy.ImageHandlerFactory;
 
 import org.opengeoportal.proxy.ImageRequest;
+import org.opengeoportal.utilities.FormPostedJsonReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.context.request.RequestContextHolder;
 
-import tools.jackson.databind.ObjectMapper;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -51,8 +50,7 @@ public class ImageController {
 	public @ResponseBody Map<String,String> processImageRequest(@RequestBody String imageRequest) throws Exception {
 
 
-		ObjectMapper mapper = new ObjectMapper();
-		ImageRequest imageRequestObj = mapper.readValue(URLDecoder.decode(imageRequest, "UTF-8"), ImageRequest.class);
+		ImageRequest imageRequestObj = FormPostedJsonReader.readFormPostedJson(imageRequest, ImageRequest.class);
 
 		if (imageRequestObj.getLayerIds().size() == 0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "no layers in request.");

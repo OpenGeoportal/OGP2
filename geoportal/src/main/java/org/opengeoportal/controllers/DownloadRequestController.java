@@ -1,6 +1,5 @@
 package org.opengeoportal.controllers;
 
-import java.net.URLDecoder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -8,6 +7,7 @@ import java.util.UUID;
 import org.opengeoportal.download.DownloadHandler;
 import org.opengeoportal.download.DownloadHandlerFactory;
 import org.opengeoportal.download.DownloadRequest;
+import org.opengeoportal.utilities.FormPostedJsonReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.context.request.RequestContextHolder;
 
-import tools.jackson.databind.ObjectMapper;
 
 @Controller
 @RequestMapping("/requestDownload")
@@ -44,9 +43,7 @@ public class DownloadRequestController {
 		 * @author Chris Barnett
 		 */
 
-		ObjectMapper mapper = new ObjectMapper();
-
-		DownloadRequest	submittedRequest = mapper.readValue(URLDecoder.decode(downloadRequest, "UTF-8"), DownloadRequest.class);
+		DownloadRequest submittedRequest = FormPostedJsonReader.readFormPostedJson(downloadRequest, DownloadRequest.class);
 		
 		String sessionId = RequestContextHolder.currentRequestAttributes().getSessionId();
 		submittedRequest.setSessionId(sessionId);

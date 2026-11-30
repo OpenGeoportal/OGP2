@@ -273,15 +273,15 @@
     <div id="map"></div>
 </div>
 
-<div th:replace="fragments/institution_specific.html :: footer"></div>
+<div th:replace="~{fragments/institution_specific.html :: footer}"></div>
 
 <div id="dialogs" class="hiddenElements">
     <div id="about" class="dialog infoDialog">
-        <div th:replace="fragments/institution_specific.html :: about"> </div>
+        <div th:replace="~{fragments/institution_specific.html :: about}"> </div>
     </div>
 
     <div id="contact" class="dialog infoDialog">
-        <div th:replace="fragments/institution_specific.html :: contact"> </div>
+        <div th:replace="~{fragments/institution_specific.html :: contact}"> </div>
     </div>
 
 </div>
