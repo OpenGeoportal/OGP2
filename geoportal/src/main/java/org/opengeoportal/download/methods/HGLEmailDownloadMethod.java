@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.apache.commons.validator.routines.EmailValidator;
 
-import com.fasterxml.jackson.core.JsonParseException;
+import tools.jackson.core.exc.StreamReadException;
 
 /**
  * a class to request layer downloads from HGL.  They are not downloaded locally.
@@ -106,7 +106,7 @@ public class HGLEmailDownloadMethod implements EmailDownloadMethod {
 		try {
 			logger.info("Download URL: " + layer.getDownloadUrl());
 			return layer.getDownloadUrl().get(0);
-		} catch (JsonParseException e) {
+		} catch (StreamReadException e) {
 			logger.error(e.getMessage());
 			throw new RequestCreationException("Unable to parse email request url from download url");
 		}

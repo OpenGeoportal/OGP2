@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.AsyncResult;
+import java.util.concurrent.CompletableFuture;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -62,7 +62,7 @@ public class FileDownloaderImpl implements FileDownloader {
 				fileSet.add(outputFile);
 			}
 		}
-		return new AsyncResult<Set<File>>(fileSet);
+		return CompletableFuture.completedFuture(fileSet);
 	}
 
 	@Async
@@ -93,7 +93,7 @@ public class FileDownloaderImpl implements FileDownloader {
 				fileSet.add(outputFile);
 			}
 		}
-		return new AsyncResult<Set<File>>(fileSet);
+		return CompletableFuture.completedFuture(fileSet);
 	}
 
 	File handleResponse(InputStream inputStream, int status,

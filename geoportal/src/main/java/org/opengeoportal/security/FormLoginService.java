@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +16,9 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 
 @Service("formLoginService")
@@ -23,9 +28,13 @@ public class FormLoginService implements LoginService {
     final
     AuthenticationManager authenticationManager;
 
+    final SecurityContextRepository securityContextRepository;
+
     @Autowired
-    public FormLoginService(AuthenticationManager authenticationManager) {
+    public FormLoginService(AuthenticationManager authenticationManager,
+                            SecurityContextRepository securityContextRepository) {
         this.authenticationManager = authenticationManager;
+        this.securityContextRepository = securityContextRepository;
     }
 
     public LoginStatus getStatus() {
@@ -40,7 +49,7 @@ public class FormLoginService implements LoginService {
         }
     }
 
-    public LoginStatus login(String username, String password) {
+    public LoginStatus login(String username, String password, HttpServletRequest request, HttpServletResponse response) {
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(username, password);
         
         logger.debug("Attempting login.");
@@ -56,7 +65,11 @@ public class FormLoginService implements LoginService {
             return errorStatus;
         }
         try{
-            SecurityContextHolder.getContext().setAuthentication(auth);
+            // Save the login to the session explicitly; Spring Security no longer does it automatically.
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(auth);
+            SecurityContextHolder.setContext(context);
+            securityContextRepository.saveContext(context, request, response);
             Collection<? extends GrantedAuthority> authorities = null;
             if (auth.getAuthorities().isEmpty()){
             	authorities = new ArrayList<GrantedAuthority>();

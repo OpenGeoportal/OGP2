@@ -1,7 +1,7 @@
 package org.opengeoportal.controllers;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.opengeoportal.config.exception.ConfigException;
 import org.opengeoportal.config.ogp.OgpConfigRetriever;

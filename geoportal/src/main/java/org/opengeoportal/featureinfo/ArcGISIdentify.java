@@ -1,8 +1,8 @@
 package org.opengeoportal.featureinfo;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 import org.apache.commons.lang3.StringUtils;
 import org.opengeoportal.config.exception.ConfigException;
 import org.opengeoportal.config.proxy.ProxyConfigRetriever;
@@ -10,7 +10,6 @@ import org.opengeoportal.featureinfo.exception.FeatureInfoException;
 import org.opengeoportal.utilities.LocationFieldUtils;
 import org.opengeoportal.utilities.OgpUtils;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
@@ -21,7 +20,7 @@ public class ArcGISIdentify extends AbstractFeatureInfo implements FeatureInfo {
 
     private final ProxyConfigRetriever proxyConfigRetriever;
 
-    RestTemplate restTemplate = new RestTemplate(new HttpComponentsClientHttpRequestFactory());
+    RestTemplate restTemplate = new RestTemplate();
 
     public ArcGISIdentify(ProxyConfigRetriever proxyConfigRetriever) {
         this.proxyConfigRetriever = proxyConfigRetriever;
@@ -147,14 +146,14 @@ public class ArcGISIdentify extends AbstractFeatureInfo implements FeatureInfo {
         if (results.isArray()) {
             List<Map<String, String>> allAttrs = new ArrayList<Map<String, String>>();
             ArrayNode arrResults = (ArrayNode) results;
-            Iterator<JsonNode> iter = arrResults.elements();
+            Iterator<JsonNode> iter = arrResults.values().iterator();
 
             while (iter.hasNext()) {
                 JsonNode current = iter.next();
                 JsonNode attrs = current.get("attributes");
                 Map<String, String> attrMap = new LinkedHashMap<String, String>();
                 allAttrs.add(attrMap);
-                Iterator<String> iterAttr = attrs.fieldNames(); //iterate over elements, place them in Map<String,String>
+                Iterator<String> iterAttr = attrs.propertyNames().iterator(); //iterate over elements, place them in Map<String,String>
                 while (iterAttr.hasNext()) {
                     String currAttr = iterAttr.next();
                     attrMap.put(currAttr, attrs.get(currAttr).asText());

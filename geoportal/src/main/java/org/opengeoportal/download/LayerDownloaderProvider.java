@@ -1,7 +1,7 @@
 package org.opengeoportal.download;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
 import org.opengeoportal.config.download.DownloadConfigRetriever;
 import org.opengeoportal.download.types.LayerRequest;
 import org.opengeoportal.layer.GeometryType;
@@ -14,7 +14,7 @@ import org.springframework.beans.factory.BeanFactoryAware;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.SortedMap;
@@ -84,7 +84,7 @@ public class LayerDownloaderProvider implements BeanFactoryAware {
 		}
 
 		ArrayNode methodArray = (ArrayNode) methods;
-		Iterator<JsonNode> institutionIterator = methodArray.elements();
+		Iterator<JsonNode> institutionIterator = methodArray.values().iterator();
 		String classKey = null;
 		while (institutionIterator.hasNext()){
 			JsonNode currentNode = institutionIterator.next();
@@ -223,7 +223,7 @@ public class LayerDownloaderProvider implements BeanFactoryAware {
 			throw new Exception("No default defined!");
 		}
 		ArrayNode jsonArray = (ArrayNode) defaultNode;
-		Iterator<JsonNode> iterator = jsonArray.elements();
+		Iterator<JsonNode> iterator = jsonArray.values().iterator();
 		SortedMap<Integer, String> classKeys = new TreeMap<Integer, String>();
 		while (iterator.hasNext()){
 			JsonNode currentNode = iterator.next();

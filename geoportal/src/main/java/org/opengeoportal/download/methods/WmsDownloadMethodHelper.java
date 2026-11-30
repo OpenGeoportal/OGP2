@@ -16,7 +16,7 @@ import org.opengeoportal.layer.BoundingBox;
 import org.opengeoportal.layer.GeometryType;
 import org.opengeoportal.utilities.OgpUtils;
 
-import com.fasterxml.jackson.core.JsonParseException;
+import tools.jackson.core.exc.StreamReadException;
 import org.springframework.stereotype.Component;
 
 import static org.opengeoportal.utilities.OgpUtils.checkUrl;
@@ -109,7 +109,7 @@ public class WmsDownloadMethodHelper implements PerLayerDownloadMethodHelper {
 		String url = null;
 		try {
 			url = layer.getWmsUrl();
-		} catch (JsonParseException e) {
+		} catch (StreamReadException e) {
 			e.printStackTrace();
 			throw new RequestCreationException("Problem parsing WMS url from record.");
 		}

@@ -1,6 +1,5 @@
 package org.opengeoportal.utilities;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -9,11 +8,11 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
+import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 
 /**
  * A set of methods for parsing and dealing with the Location field in an OGP SolrRecord
@@ -33,9 +32,9 @@ public final class LocationFieldUtils {
 	 * @param type	The field key
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	the url for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	public static String getUrl(String type, String locationField) throws JsonParseException{
+	public static String getUrl(String type, String locationField) throws StreamReadException{
 		return parseLocationFromKey(locationField, type).get(0);
 
 	}
@@ -45,9 +44,9 @@ public final class LocationFieldUtils {
 	 * 
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	the url for the wms server for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	public static String getWmsUrl(String locationField) throws JsonParseException{
+	public static String getWmsUrl(String locationField) throws StreamReadException{
 		return parseLocationFromKey(locationField, "wms").get(0);
 
 	}
@@ -61,7 +60,7 @@ public final class LocationFieldUtils {
 	public static Boolean hasWmsUrl(String locationField){
 		try {
 			return hasKey(locationField, "wms");
-		} catch (JsonParseException e) {
+		} catch (StreamReadException e) {
 
 		}
 		return false;
@@ -76,9 +75,9 @@ public final class LocationFieldUtils {
 	 * 
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	the url for the tilecache service point for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	public static String getTilecacheUrl(String locationField) throws JsonParseException{
+	public static String getTilecacheUrl(String locationField) throws StreamReadException{
 		return parseLocationFromKey(locationField, "tilecache").get(0);
 
 	}
@@ -91,9 +90,9 @@ public final class LocationFieldUtils {
 	 * 
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	the url for the wfs server for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	public static String getWfsUrl(String locationField) throws JsonParseException{
+	public static String getWfsUrl(String locationField) throws StreamReadException{
 		return parseLocationFromKey(locationField, "wfs").get(0);
 
 	}
@@ -113,7 +112,7 @@ public final class LocationFieldUtils {
 
 			return hasKey(locationField, "wfs");
 
-		} catch (JsonParseException e) {
+		} catch (StreamReadException e) {
 			logger.debug(e.getMessage());
 		}
 
@@ -127,9 +126,9 @@ public final class LocationFieldUtils {
 	 * @param locationField		The Solr record Location field as a String
 	 * @param key				The key in the Location Json object
 	 * @return true if the key exists at the root of the Location Json object
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	private static Boolean hasKey(String locationField, String key) throws JsonParseException{
+	private static Boolean hasKey(String locationField, String key) throws StreamReadException{
 		JsonNode rootNode = parseLocationField(locationField);
 		JsonNode pathNode = rootNode.path(key);
 		if (pathNode.isMissingNode()){
@@ -144,14 +143,14 @@ public final class LocationFieldUtils {
 	 * @param locationField		The Solr record Location field as a String
 	 * @param key				The key in the Location Json object
 	 * @return a list of values with the given key
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	private static List<String> parseLocationFromKey(String locationField, String key) throws JsonParseException{
+	private static List<String> parseLocationFromKey(String locationField, String key) throws StreamReadException{
 		JsonNode rootNode = parseLocationField(locationField);
 		JsonNode pathNode = rootNode.path(key);
 		Set<String> url = new HashSet<String>();
 		if (pathNode.isMissingNode()){
-			throw new JsonParseException("The Object '" + key + "' could not be found.", null);
+			throw new StreamReadException("The Object '" + key + "' could not be found.");
 			
 		} else if (pathNode.isArray()){
 			
@@ -160,7 +159,7 @@ public final class LocationFieldUtils {
 				if (currentUrl.isTextual()){
 					url.add(currentUrl.asText());
 				} else {
-					throw new JsonParseException("Invalid url value in Location field", null);
+					throw new StreamReadException("Invalid url value in Location field");
 				}
 			}
 			
@@ -170,7 +169,7 @@ public final class LocationFieldUtils {
 
 		if (url == null || url.isEmpty()){
 			
-			throw new JsonParseException("The Object '" + key + "' is empty.", null);
+			throw new StreamReadException("The Object '" + key + "' is empty.");
 
 		}
 		List<String> urlList = new ArrayList<String>();
@@ -183,9 +182,9 @@ public final class LocationFieldUtils {
 	 * 
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	the url for the wcs server for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	public static String getWcsUrl(String locationField) throws JsonParseException{
+	public static String getWcsUrl(String locationField) throws StreamReadException{
 
 		return parseLocationFromKey(locationField, "wcs").get(0);
 	}
@@ -195,9 +194,9 @@ public final class LocationFieldUtils {
 	 * 
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	the url for the "serviceStart" service point for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	public static String getServiceStartUrl(String locationField) throws JsonParseException{
+	public static String getServiceStartUrl(String locationField) throws StreamReadException{
 		return parseLocationFromKey(locationField, "serviceStart").get(0);
 
 	}
@@ -207,9 +206,9 @@ public final class LocationFieldUtils {
 	 * 
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	a List of urls for download for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
-	public static List<String> getDownloadUrl(String locationField) throws JsonParseException{
+	public static List<String> getDownloadUrl(String locationField) throws StreamReadException{
 			return parseLocationFromKey(locationField, "fileDownload");
 
 	}
@@ -229,7 +228,7 @@ public final class LocationFieldUtils {
 
 				return hasKey(locationField, "ArcGISRest");
 
-			} catch (JsonParseException e) {
+			} catch (StreamReadException e) {
 
 	
 
@@ -244,12 +243,12 @@ public final class LocationFieldUtils {
 	 * 
 	 * @param locationField		The Solr record Location field as a String
 	 * @return	the url for the wms server for the layer, if the record has been populated correctly
-	 * @throws JsonParseException
+	 * @throws StreamReadException
 	 */
 
 	//Added by Allen Lin on Jan, 24, 2014
 
-	public static String getArcGISRestUrl(String locationField) throws JsonParseException{
+	public static String getArcGISRestUrl(String locationField) throws StreamReadException{
 
 		return parseLocationFromKey(locationField, "ArcGISRest").get(0);
 
@@ -280,7 +279,7 @@ public final class LocationFieldUtils {
 		try {
 			rootNode = mapper.readTree(locationField);
 			
-		} catch (IOException e) {
+		} catch (JacksonException e) {
 			logger.warn(e.getMessage());
 		}
 

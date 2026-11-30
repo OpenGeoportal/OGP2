@@ -1,6 +1,6 @@
 package org.opengeoportal.controllers;
 
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.opengeoportal.metadata.MetadataRetriever;
 import org.opengeoportal.service.SearchService;

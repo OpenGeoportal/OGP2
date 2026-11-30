@@ -5,7 +5,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.core.JsonParseException;
+import tools.jackson.core.exc.StreamReadException;
 import org.opengeoportal.download.exception.RequestCreationException;
 import org.opengeoportal.download.types.LayerRequest;
 import org.opengeoportal.download.types.RequestParams.Method;
@@ -43,7 +43,7 @@ public class FileDownloadMethodHelper implements PerLayerDownloadMethodHelper {
 		List<String> urls = null;
 		try {
 			urls = layer.getDownloadUrl();
-		} catch (JsonParseException e) {
+		} catch (StreamReadException e) {
 			logger.error(e.getMessage());
 			throw new RequestCreationException("Problem parsing download url from record.");
 		}

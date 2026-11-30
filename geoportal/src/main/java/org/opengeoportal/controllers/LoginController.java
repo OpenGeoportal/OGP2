@@ -1,5 +1,8 @@
 package org.opengeoportal.controllers;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.opengeoportal.security.LoginService;
 import org.opengeoportal.security.LoginStatus;
 import org.slf4j.Logger;
@@ -31,10 +34,11 @@ public class LoginController {
 
 	@RequestMapping(value="login", method=RequestMethod.POST, produces="application/json")
 	@ResponseBody public LoginStatus login(@RequestParam("username") String username,
-                         @RequestParam("password") String password) {
+                         @RequestParam("password") String password,
+                         HttpServletRequest request, HttpServletResponse response) {
 		logger.debug("Login attempted");
 
-		return loginService.login(username, password);
+		return loginService.login(username, password, request, response);
 	}
 	
 	@RequestMapping(value="logoutResponse", method=RequestMethod.GET, produces="application/json")

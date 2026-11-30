@@ -15,7 +15,7 @@ import org.opengeoportal.search.OGPRecord;
 import org.opengeoportal.utilities.LocationFieldUtils;
 import org.opengeoportal.utilities.OgpUtils;
 
-import com.fasterxml.jackson.core.JsonParseException;
+import tools.jackson.core.exc.StreamReadException;
 
 public class LayerRequest {
 	final String id;
@@ -164,7 +164,7 @@ public class LayerRequest {
 		return OgpUtils.getLayerNameNS(this.layerInfo.getWorkspaceName(), this.layerInfo.getName());
 	}
 
-	public String getWmsUrl() throws JsonParseException{
+	public String getWmsUrl() throws StreamReadException{
 		return LocationFieldUtils.getWmsUrl(this.layerInfo.getLocation());
 	}
 	
@@ -173,7 +173,7 @@ public class LayerRequest {
 
 		try {
 			url = LocationFieldUtils.getWfsUrl(this.layerInfo.getLocation());
-		} catch (JsonParseException e){
+		} catch (StreamReadException e){
 			Map<String,String> infoMap = OwsInfo.findWmsInfo(this.getOwsInfo()).getInfoMap();
 			if (infoMap.get("owsType").equalsIgnoreCase("wfs")){
 				url = infoMap.get("owsUrl");
@@ -190,7 +190,7 @@ public class LayerRequest {
 
 		try {
 			url = LocationFieldUtils.getWcsUrl(this.layerInfo.getLocation());
-		} catch (JsonParseException e){
+		} catch (StreamReadException e){
 			Map<String,String> infoMap = OwsInfo.findWmsInfo(this.getOwsInfo()).getInfoMap();
 			if (infoMap.get("owsType").equalsIgnoreCase("wcs")){
 				url = infoMap.get("owsUrl");
@@ -202,7 +202,7 @@ public class LayerRequest {
 		return url;
 	}
 	
-	public List<String> getDownloadUrl() throws JsonParseException{
+	public List<String> getDownloadUrl() throws StreamReadException{
 		return LocationFieldUtils.getDownloadUrl(this.layerInfo.getLocation());
 	}
 

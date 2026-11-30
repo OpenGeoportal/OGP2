@@ -1,6 +1,6 @@
 package org.opengeoportal.ogc;
 
-import com.fasterxml.jackson.core.JsonParseException;
+import tools.jackson.core.exc.StreamReadException;
 import org.opengeoportal.config.exception.ConfigException;
 import org.opengeoportal.ogc.OwsInfo.OwsType;
 import org.opengeoportal.search.OGPRecord;
@@ -78,7 +78,7 @@ public class AugmentedSolrRecordRetrieverImpl implements AugmentedSolrRecordRetr
 		return addNativeTypeInfo(asr, type, owsUrl);
 	}
 	
-	private AugmentedSolrRecord addNativeTypeInfo(AugmentedSolrRecord asr, String type, String owsUrl) throws JsonParseException, MalformedURLException{
+	private AugmentedSolrRecord addNativeTypeInfo(AugmentedSolrRecord asr, String type, String owsUrl) throws StreamReadException, MalformedURLException{
 		AugmentedSolrRecord dataInfo = null;
 		URL owsUrlObj = new URL(owsUrl);
 
