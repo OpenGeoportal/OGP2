@@ -24,10 +24,10 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
     @Value("${login.method:}")
     String loginMethod;
 
-    @Value("${login.in_memory.user:")
+    @Value("${login.in_memory.user:}")
     String inMemoryUser;
 
-    @Value("${login.in_memory.password:")
+    @Value("${login.in_memory.password:}")
     String inMemoryPass;
 
     @Value("${login.ldap.usersearchbase:}")
