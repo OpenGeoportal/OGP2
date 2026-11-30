@@ -17,7 +17,7 @@
 		<css>classpath:/css/layerTable.css</css>
 		<css>classpath:/css/previewControls.css</css>
 		<css>classpath:/css/attributeInfo.css</css>
-		<css>classpath:/css/metadata.css</css>
+		<css>classpath:/static/css/metadata.css</css>
 
 		<js>classpath:/javascript/models/config.js</js>
 		<js>classpath:/javascript/utility.js</js>
