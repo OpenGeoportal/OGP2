@@ -34,7 +34,17 @@ public final class FakeOgcServer implements AutoCloseable {
     }
 
     /** What to send back. */
-    public record CannedResponse(int status, String contentType, byte[] body) {
+    public record CannedResponse(int status, String contentType, byte[] body, Map<String, String> headers) {
+        public CannedResponse(int status, String contentType, byte[] body) {
+            this(status, contentType, body, Map.of());
+        }
+
+        /** A Basic authentication challenge, as GeoServer sends before credentials are given. */
+        public static CannedResponse basicAuthChallenge() {
+            return new CannedResponse(401, "text/plain", "authentication required".getBytes(StandardCharsets.UTF_8),
+                    Map.of("WWW-Authenticate", "Basic realm=\"GeoServer\""));
+        }
+
         public static CannedResponse ok(String contentType, byte[] body) {
             return new CannedResponse(200, contentType, body);
         }
@@ -93,6 +103,7 @@ public final class FakeOgcServer implements AutoCloseable {
                     : responder.apply(request);
 
             exchange.getResponseHeaders().set("Content-Type", response.contentType());
+            response.headers().forEach((name, value) -> exchange.getResponseHeaders().set(name, value));
             exchange.sendResponseHeaders(response.status(), response.body().length == 0 ? -1 : response.body().length);
             if (response.body().length > 0) {
                 try (OutputStream out = exchange.getResponseBody()) {
