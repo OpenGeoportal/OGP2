@@ -43,7 +43,6 @@ public class MetadataFromSolr implements MetadataRetriever {
 	private final XmlParserFactory xmlParserFactory;
 
 
-	private DocumentBuilder builder;
 
 	@Value("${stylesheet.fgdc}")
 	private Resource fgdcStyleSheet;
@@ -68,15 +67,6 @@ public class MetadataFromSolr implements MetadataRetriever {
 		this.searchService = searchService;
 		this.cachingTransformerProvider = cachingTransformerProvider;
 		this.xmlParserFactory = xmlParserFactory;
-	}
-
-	@PostConstruct
-	public void init() throws ParserConfigurationException, TransformerConfigurationException, IOException {
-		// Create a factory
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setValidating(false);  // dtd isn't always available; would be nice to attempt to validate
-		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-		builder = factory.newDocumentBuilder();
 	}
 
 	/**

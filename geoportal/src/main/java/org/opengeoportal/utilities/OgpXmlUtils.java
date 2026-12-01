@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -40,18 +41,30 @@ public class OgpXmlUtils {
 	 */
 	public static Document getDocument(InputStream inputStream) throws SAXException, IOException, ParserConfigurationException{
 
-		// Create a factory
-		DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-
-		documentBuilderFactory.setValidating(false);  // dtd isn't always available; would be nice to attempt to validate
-		documentBuilderFactory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-		documentBuilderFactory.setNamespaceAware(true);
-
-		// Use document builder factory
-		DocumentBuilder builder = documentBuilderFactory.newDocumentBuilder();
+		DocumentBuilder builder = newDocumentBuilderFactory().newDocumentBuilder();
 		//Parse the document
 		return builder.parse(inputStream);
 
+	}
+
+	/**
+	 * A namespace-aware, non-validating DocumentBuilderFactory that won't read anything outside the
+	 * document it parses: no external DTDs, external entities or XIncludes, since the XML comes from
+	 * remote servers and harvested metadata (XXE). DOCTYPE declarations are still allowed, because
+	 * FGDC records often have one.
+	 */
+	public static DocumentBuilderFactory newDocumentBuilderFactory() throws ParserConfigurationException {
+		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+		factory.setValidating(false);  // dtd isn't always available; would be nice to attempt to validate
+		factory.setNamespaceAware(true);
+		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+		factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+		factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+		factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+		factory.setXIncludeAware(false);
+		factory.setExpandEntityReferences(false);
+		return factory;
 	}
 
 
