@@ -96,11 +96,11 @@ public class DownloadRequest {
 	@JsonIgnore
 	private String sessionId;
 	@JsonIgnore
-	private File downloadPackage;
+	private volatile File downloadPackage;
 	@JsonIgnore
 	private List<MethodLevelDownloadRequest> requestList = new ArrayList<MethodLevelDownloadRequest>();
 	@JsonIgnore
-	private Boolean downloadPackageSet = false;
+	private volatile Boolean downloadPackageSet = false;
 	@JsonIgnore
 	private Boolean emailSent = false;
 	@JsonIgnore

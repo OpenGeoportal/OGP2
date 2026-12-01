@@ -52,6 +52,8 @@ public class DownloadRetrievalController {
 			while ((downloadPackage == null)||!downloadPackage.exists()){
 				Thread.sleep(INTERVAL);
 				counter += INTERVAL;
+				// the package is set by another thread when it finishes, so look it up again
+				downloadPackage = layerDownloadRequest.getDownloadPackage();
 				if (counter >= TIMEOUT){
 					logger.error("Download timed out.  File could not be found.");
 					throw new IOException("File does not exist.");
