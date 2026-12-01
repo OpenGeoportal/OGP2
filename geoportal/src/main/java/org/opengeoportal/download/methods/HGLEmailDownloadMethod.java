@@ -5,6 +5,7 @@ import java.io.InputStream;
 import org.opengeoportal.download.exception.RequestCreationException;
 import org.opengeoportal.download.types.LayerRequest;
 import org.opengeoportal.http.HttpRequester;
+import org.opengeoportal.http.HttpResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.apache.commons.validator.routines.EmailValidator;
@@ -70,7 +71,11 @@ public class HGLEmailDownloadMethod implements EmailDownloadMethod {
 	public boolean sendEmail(LayerRequest layerRequest) {
 
 		try {
-			try (InputStream inputStream = this.httpRequester.sendRequest(this.getUrl(layerRequest), createQueryString(layerRequest), "GET", "text/xml") ) {
+			try (HttpResult result = this.httpRequester.sendRequest(this.getUrl(layerRequest), createQueryString(layerRequest), "GET", "text/xml") ) {
+				if (result.status() != 200) {
+					logger.error("HGL email request failed with status " + result.status());
+					return false;
+				}
 				return true;
 			}
 

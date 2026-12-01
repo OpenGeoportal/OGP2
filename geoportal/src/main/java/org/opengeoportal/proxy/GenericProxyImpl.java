@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.io.IOUtils;
 import org.opengeoportal.http.HttpRequester;
+import org.opengeoportal.http.HttpResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,30 +30,25 @@ public class GenericProxyImpl implements GenericProxy {
 	@Override
 	public void proxyRequest(HttpServletRequest request,
 			HttpServletResponse response, String remoteUrl){
-
-			try {
-				IOUtils.copy(httpRequester.sendRequest(remoteUrl, "", "GET", "*/*"), response.getOutputStream());
-			} catch (IOException e) {
-				logger.error(e.getLocalizedMessage());
-				
-			}
+		proxyRequest(request, response, remoteUrl, "", "");
 	}
 
 	@Override
 	public void proxyRequest(HttpServletRequest request,
 							 HttpServletResponse response, String remoteUrl, String username, String password){
-
-		try {
-			IOUtils.copy(httpRequester.sendRequest(remoteUrl,
-					"",
-					"GET",
-					"*/*",
-					username, password), response.getOutputStream());
+		// pass the remote server's status and content type on, and release its connection when done
+		try (HttpResult result = httpRequester.sendRequest(remoteUrl, "", "GET", "*/*", username, password)) {
+			response.setStatus(result.status());
+			String contentType = result.contentType();
+			if (!contentType.isEmpty()) {
+				response.setContentType(contentType);
+			}
+			IOUtils.copy(result.body(), response.getOutputStream());
 		} catch (IOException e) {
 			logger.error(e.getLocalizedMessage());
-
+			if (!response.isCommitted()) {
+				response.setStatus(HttpServletResponse.SC_BAD_GATEWAY);
+			}
 		}
 	}
-
-	
 }

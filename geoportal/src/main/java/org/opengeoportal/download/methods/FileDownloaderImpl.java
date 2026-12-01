@@ -14,6 +14,7 @@ import org.opengeoportal.download.types.RequestParams;
 import org.opengeoportal.utilities.DirectoryRetriever;
 import org.opengeoportal.utilities.OgpFileUtils;
 import org.opengeoportal.http.HttpRequester;
+import org.opengeoportal.http.HttpResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,20 +45,13 @@ public class FileDownloaderImpl implements FileDownloader {
 		for (String url: requestParam.getUrls()){
 
 			try (
-					InputStream inputStream = this.httpRequester.sendRequest(url, requestParam.getQueryParam(), requestParam.getMethod().toString(), "text/xml");
+					HttpResult result = this.httpRequester.sendRequest(url, requestParam.getQueryParam(), requestParam.getMethod().toString(), "text/xml");
 					)
 			{
-				int status = httpRequester.getStatus();
-				String contentType = httpRequester.getContentType().toLowerCase();
-				String contentDisp = "";
-				try{
-					contentDisp = httpRequester.getHeaderValue("Content-Disposition");
-					logger.debug("content-disposition: " + contentDisp);
-				} catch (Exception e){
-					//ignore
-					logger.error(e.getMessage());
-				}
-				File outputFile = handleResponse(inputStream, status, contentType,
+				String contentType = result.contentType().toLowerCase();
+				String contentDisp = result.headerValue("Content-Disposition");
+				logger.debug("content-disposition: " + contentDisp);
+				File outputFile = handleResponse(result.body(), result.status(), contentType,
 						contentDisp, name, expectedContentTypes, directory);
 				fileSet.add(outputFile);
 			}
@@ -74,21 +68,14 @@ public class FileDownloaderImpl implements FileDownloader {
 		for (String url: requestParam.getUrls()){
 
 			try (
-					InputStream inputStream = this.httpRequester.sendRequest(url, requestParam.getQueryParam(),
+					HttpResult result = this.httpRequester.sendRequest(url, requestParam.getQueryParam(),
 							requestParam.getMethod().toString(), "text/xml", username, password);
 			)
 			{
-				int status = httpRequester.getStatus();
-				String contentType = httpRequester.getContentType().toLowerCase();
-				String contentDisp = "";
-				try{
-					contentDisp = httpRequester.getHeaderValue("Content-Disposition");
-					logger.debug("content-disposition: " + contentDisp);
-				} catch (Exception e){
-					//ignore
-					logger.error(e.getMessage());
-				}
-				File outputFile = handleResponse(inputStream, status, contentType,
+				String contentType = result.contentType().toLowerCase();
+				String contentDisp = result.headerValue("Content-Disposition");
+				logger.debug("content-disposition: " + contentDisp);
+				File outputFile = handleResponse(result.body(), result.status(), contentType,
 						contentDisp, name, expectedContentTypes, directory);
 				fileSet.add(outputFile);
 			}
