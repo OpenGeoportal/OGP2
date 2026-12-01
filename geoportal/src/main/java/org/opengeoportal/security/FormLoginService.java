@@ -65,6 +65,11 @@ public class FormLoginService implements LoginService {
             return errorStatus;
         }
         try{
+            // A new session id at login (session fixation protection): an id an attacker planted
+            // before login must not end up authenticated. The session keeps its contents.
+            if (request.getSession(false) != null) {
+                request.changeSessionId();
+            }
             // Save the login to the session explicitly; Spring Security no longer does it automatically.
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(auth);
