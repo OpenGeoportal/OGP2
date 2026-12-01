@@ -55,8 +55,8 @@ public class DownloadPackagerImpl implements DownloadPackager {
 	public Future<Boolean> packageFiles(UUID requestId) throws DownloadPackagingException {
 		//first determine if all requests are complete
 		DownloadRequest downloadRequest = requestStatusManager.getDownloadRequest(requestId);
-		if (!downloadRequest.isReadyForPackaging()){
-			logger.debug("Request is not yet complete; not ready to package.");
+		if (!downloadRequest.claimPackaging()){
+			logger.debug("Request is not yet complete, or another thread is packaging it.");
 			return CompletableFuture.completedFuture(false);
 		}
 		List<LayerRequest> layerList = new ArrayList<LayerRequest>();

@@ -104,6 +104,8 @@ public class DownloadRequest {
 	@JsonIgnore
 	private Boolean emailSent = false;
 	@JsonIgnore
+	private boolean packagingClaimed = false;
+	@JsonIgnore
 	private Integer dlpackageSetCounter = 0;
 	
 	
@@ -160,6 +162,18 @@ public class DownloadRequest {
 		return true;
 	}
 	
+	/**
+	 * True for exactly one caller, once every layer with files has finished: each download method
+	 * asks when it completes, and two finishing together must not both build the zip.
+	 */
+	public synchronized boolean claimPackaging(){
+		if (packagingClaimed || !isReadyForPackaging()){
+			return false;
+		}
+		packagingClaimed = true;
+		return true;
+	}
+
 	public Boolean isReadyForPackaging(){
 		List<LayerRequest> layerList = new ArrayList<LayerRequest>();
 		for (MethodLevelDownloadRequest request: requestList){
