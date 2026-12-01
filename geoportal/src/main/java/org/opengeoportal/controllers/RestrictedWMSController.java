@@ -53,8 +53,8 @@ public class RestrictedWMSController {
 			} catch (ConfigException e) {
 				logger.error(e.getMessage());
 				response.sendError(403);
+				return;
 			}
-			assert proxyServer != null;
 			String remoteUrl = proxyServer.getInternalUrl() + "?"
 					+ request.getQueryString();
 			logger.info("executing WMS request to protected GeoServer: "
