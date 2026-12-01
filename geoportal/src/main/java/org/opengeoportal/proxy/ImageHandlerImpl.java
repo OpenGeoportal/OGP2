@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -191,24 +192,27 @@ public class ImageHandlerImpl implements ImageHandler {
 	}
 	
 	private void setBaseQuery(String format, String bbox, String srs, int height, int width){
-		
-        String genericQueryString;
-    	genericQueryString = "SERVICE=WMS&version=1.1.1&REQUEST=GetMap&FORMAT=" + format + "&SRS=" + srs;
-        genericQueryString += "&STYLES=&BBOX=" + bbox;
-
-    	if (format.equals("image/png")){
-	    	
-    		/*int requestedDpi = 90;//dpi & size options?
-    		url$ += "&format_options=dpi:" + Integer.toString(requestedDpi) + ";";
-    		width = Integer.toString(Math.round(Integer.parseInt(width) * requestedDpi / 90));
-    		height = Integer.toString(Math.round(Integer.parseInt(height) * requestedDpi / 90));
-    		*/
-    		genericQueryString += "&TILED=false&TRANSPARENT=true";
-    	} 
-    	genericQueryString += "&HEIGHT=" + height + "&WIDTH=" + width;
-    	logger.debug(genericQueryString);
-    	baseQuery = genericQueryString;
+		baseQuery = buildBaseQuery(format, bbox, srs, height, width);
+		logger.debug(baseQuery);
 	}
-	
+
+	/**
+	 * The GetMap parameters shared by every layer in the image. format, bbox and srs come from the
+	 * browser, so they are URL-encoded: unencoded, a value such as "...&LAYERS=ws:other" would add
+	 * parameters to a request that may be sent with the proxy's credentials.
+	 */
+	static String buildBaseQuery(String format, String bbox, String srs, int height, int width){
+		String query = "SERVICE=WMS&version=1.1.1&REQUEST=GetMap&FORMAT=" + encodeParam(format)
+				+ "&SRS=" + encodeParam(srs)
+				+ "&STYLES=&BBOX=" + encodeParam(bbox);
+		if ("image/png".equals(format)){
+			query += "&TILED=false&TRANSPARENT=true";
+		}
+		return query + "&HEIGHT=" + height + "&WIDTH=" + width;
+	}
+
+	private static String encodeParam(String value) {
+		return URLEncoder.encode(value == null ? "" : value, StandardCharsets.UTF_8);
+	}
 
 }
