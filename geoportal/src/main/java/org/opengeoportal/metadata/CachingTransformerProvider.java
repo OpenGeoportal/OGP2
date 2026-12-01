@@ -1,5 +1,8 @@
 package org.opengeoportal.metadata;
 
+import javax.xml.XMLConstants;
+import javax.xml.transform.Templates;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
@@ -14,79 +17,64 @@ import java.util.Map;
 /**
  * @author cbarne02
  *         <p>
- *         Provides and caches Transformers for transforming XML via XSLT. Since
- *         there are only a couple of transforms used and Transformers are
- *         expensive to create, it makes sense to cache them.
+ *         Provides Transformers for transforming XML via XSLT. Compiling a stylesheet is
+ *         expensive, so the compiled Templates are cached; they are thread-safe, but Transformers
+ *         aren't, so every call gets a new Transformer.
  */
 @Component
 public class CachingTransformerProvider {
     final Logger logger = LoggerFactory.getLogger(CachingTransformerProvider.class);
 
-    TransformerFactory transformerFactory = TransformerFactory.newInstance();
-    Map<String, Transformer> transformerCache = new HashMap<String, Transformer>();
+    private final TransformerFactory transformerFactory = TransformerFactory.newInstance();
+    private final Map<String, Templates> templatesCache = new ConcurrentHashMap<>();
+
+    public CachingTransformerProvider() {
+        // a stylesheet may not pull in a DTD from elsewhere
+        transformerFactory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+    }
 
     public Transformer getTransformer(Resource stylesheetResource, String key)
             throws TransformerConfigurationException, IOException {
-        if (!transformerCache.containsKey(key)){
-            createTransformer(key, stylesheetResource);
+        Templates templates = templatesCache.get(key);
+        if (templates == null) {
+            templates = compile(stylesheetResource);
+            templatesCache.putIfAbsent(key, templates);
         }
-        return transformerCache.get(key);
+        return indented(templates.newTransformer());
     }
 
+    /** A Transformer that copies its input unchanged, e.g. to write a Document as a String. */
     public Transformer getIdentityTransformer(String key)
             throws TransformerConfigurationException, IOException {
-        if (!transformerCache.containsKey(key)){
-            createIdentityTransformer(key);
+        synchronized (transformerFactory) {
+            return indented(transformerFactory.newTransformer());
         }
-        return transformerCache.get(key);
     }
 
-    private Transformer getCached(String key){
-        Transformer transformer = null;
-        if (transformerCache.containsKey(key)) {
-            transformer = transformerCache.get(key);
-            transformer.reset();
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
-        }
-        return transformer;
-    }
-
-    private void createTransformer(String key, Resource xsltResource) throws IOException, TransformerConfigurationException {
+    private Templates compile(Resource xsltResource) throws IOException, TransformerConfigurationException {
         Source xslt = new StreamSource(xsltResource.getInputStream());
-        transformerFactory.setURIResolver(new URIResolver() {
-            @Override
-            public Source resolve(String href, String base) throws TransformerException {
-                logger.debug(href);
-                logger.debug(base);
-                try {
-                    logger.debug(String.valueOf(xsltResource.getURI()));
-                    logger.debug(String.valueOf(xsltResource.getURL()));
-                    logger.debug(String.valueOf(xsltResource.createRelative(href)));
-                } catch (IOException e) {
-                    e.printStackTrace();
+        // the factory isn't thread-safe, and the resolver below is specific to this stylesheet
+        synchronized (transformerFactory) {
+            transformerFactory.setURIResolver(new URIResolver() {
+                @Override
+                public Source resolve(String href, String base) throws TransformerException {
+                    logger.debug(href);
+                    logger.debug(base);
+                    try {
+                        return new StreamSource(xsltResource.createRelative(href).getInputStream());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    return null;
                 }
-                try {
-                    return new StreamSource(xsltResource.createRelative(href).getInputStream());
-                } catch (IOException e) {
-                    e.printStackTrace();
-
-                }
-                return null;
-            }
-        });
-        Transformer transformer = transformerFactory.newTransformer(xslt);
-        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-        transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
-
-        transformerCache.put(key, transformer);
+            });
+            return transformerFactory.newTemplates(xslt);
+        }
     }
 
-    private void createIdentityTransformer(String key) throws IOException, TransformerConfigurationException {
-        Transformer transformer = transformerFactory.newTransformer();
+    private static Transformer indented(Transformer transformer) {
         transformer.setOutputProperty(OutputKeys.INDENT, "yes");
         transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
-
-        transformerCache.put(key, transformer);
+        return transformer;
     }
 }
