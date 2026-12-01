@@ -38,6 +38,8 @@
 		<hsqldb.version>2.7.4</hsqldb.version>
 		<!-- extra JVM options for tests, e.g. -DargLine=-Djava.io.tmpdir=... -->
 		<argLine></argLine>
+		<!-- Node for the frontend build (frontend/); frontend-maven-plugin installs it under target/ -->
+		<node.version>v24.23.0</node.version>
 	</properties>
 	<dependencies>
 
@@ -194,6 +196,15 @@
 	</dependencies>
 	<build>
 		<finalName>${warFile.name}</finalName>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- the frontend build's output (static/dist/), written by Vite in frontend/ -->
+			<resource>
+				<directory>${project.build.directory}/frontend</directory>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
@@ -233,4 +244,58 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- Builds the CSS and JavaScript bundles with Vite. On unless -DskipFrontend is set, which is
+		     for building offline with the bundles already in target/frontend (run npm ci and
+		     npm run build in frontend/ first). -->
+		<profile>
+			<id>frontend</id>
+			<activation>
+				<property>
+					<name>!skipFrontend</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>com.github.eirslett</groupId>
+						<artifactId>frontend-maven-plugin</artifactId>
+						<version>2.0.2</version>
+						<configuration>
+							<workingDirectory>frontend</workingDirectory>
+							<installDirectory>${project.build.directory}</installDirectory>
+							<nodeVersion>${node.version}</nodeVersion>
+						</configuration>
+						<executions>
+							<execution>
+								<id>install node and npm</id>
+								<goals>
+									<goal>install-node-and-npm</goal>
+								</goals>
+							</execution>
+							<execution>
+								<id>npm ci</id>
+								<goals>
+									<goal>npm</goal>
+								</goals>
+								<configuration>
+									<arguments>ci</arguments>
+								</configuration>
+							</execution>
+							<execution>
+								<id>npm run build</id>
+								<goals>
+									<goal>npm</goal>
+								</goals>
+								<configuration>
+									<arguments>run build</arguments>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>
