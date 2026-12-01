@@ -85,8 +85,13 @@ public class ImageHandlerImpl implements ImageHandler {
 		}
 
 		for (LayerImage layerImage: layerImageList){			
-			//now we have everything we need to create a request
-			//this needs to be done for each image received
+			// layers the user may not see, or that aren't in the index, get no URL; leave them out
+			// of the image instead of failing the whole request
+			if (layerImage.getUrl() == null) {
+				logger.warn("Leaving layer " + layerImage.getLayerId() + " out of the image: not found or not allowed.");
+				layerImage.setImageStatus(ImageStatus.FAILED);
+				continue;
+			}
 			logger.debug(layerImage.getUrl().toString());
 			ImageDownloader imageDownloader = imageDownloaderFactory.getObject();
 			OGPRecord record = layerImage.getOgpRecord();
