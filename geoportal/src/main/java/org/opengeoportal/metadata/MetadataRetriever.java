@@ -7,7 +7,8 @@ import java.util.Map;
 
 public interface MetadataRetriever {
 
-	File getXMLFile(String metadataFileName, File xmlFile) throws Exception;
+	/** Writes the metadata of the layer with this LayerId to xmlFile and returns it. */
+	File getXMLFile(String layerId, File xmlFile) throws Exception;
 	String getXMLStringFromId(String layerID) throws Exception;
 	String getContactName(String layerID);
 	String getContactPhoneNumber(String layerId);

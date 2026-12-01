@@ -136,7 +136,7 @@ public class DownloadPackagerImpl implements DownloadPackager {
 		}
 
 		try {
-			layer.downloadedFiles.add(this.metadataRetriever.getXMLFile(layer.getLayerInfo().getName(), xmlFile));
+			layer.downloadedFiles.add(this.metadataRetriever.getXMLFile(layer.getLayerInfo().getLayerId(), xmlFile));
 		} catch (Exception e) {
 			//couldn't get the metadata, but don't kill the download
 			logger.error(e.getMessage());
