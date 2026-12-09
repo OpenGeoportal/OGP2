@@ -957,11 +957,12 @@ OpenGeoportal.MapController = function (params) {
 			subType : "osm",
 			zoomLevels : 19,
 			getLayerDefinition : function() {
-				var attribution = "Tiles &copy; <a href='http://openstreetmap.org/'>OpenStreetMap</a> contributors, CC BY-SA &nbsp;";
-				attribution += "Data &copy; <a href='http://openstreetmap.org/'>OpenStreetMap</a> contributors, ODbL";
-				
+				var attribution = "Tiles &copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors, CC BY-SA &nbsp;";
+				attribution += "Data &copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a> contributors, ODbL";
+
+				// OpenLayers 2.11's default OSM URL is http://, which HTTPS pages flag as mixed content.
 				var bgMap = new OpenLayers.Layer.OSM(this.get("displayName"),
-						null, {
+						"https://tile.openstreetmap.org/${z}/${x}/${y}.png", {
 							attribution: attribution,
 							basemapType : this.get("type"),
 							layerRole : "basemap",
