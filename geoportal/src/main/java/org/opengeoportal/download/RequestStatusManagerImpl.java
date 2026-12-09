@@ -32,7 +32,7 @@ public class RequestStatusManagerImpl implements RequestStatusManager {
 	private synchronized List<DownloadRequest> getDownloadRequestBySessionId(String sessionId){
 		List<DownloadRequest> sessionStatus = new ArrayList<DownloadRequest>();
 		for (DownloadRequest status: globalDownloadRequestRegistry){
-			if (status.getSessionId().equals(sessionId)){
+			if (sessionId.equals(status.getSessionId())){
 				sessionStatus.add(status);
 			}
 		}
@@ -42,7 +42,7 @@ public class RequestStatusManagerImpl implements RequestStatusManager {
 	private synchronized List<ImageRequest> getImageRequestBySessionId(String sessionId){
 		List<ImageRequest> sessionStatus = new ArrayList<ImageRequest>();
 		for (ImageRequest status: globalImageRequestRegistry){
-			if (status.getSessionId().equals(sessionId)){
+			if (sessionId.equals(status.getSessionId())){
 				sessionStatus.add(status);
 			}
 		}
@@ -50,6 +50,16 @@ public class RequestStatusManagerImpl implements RequestStatusManager {
 	}
 
 	
+	@Override
+	public synchronized void moveRequestsToSession(String oldSessionId, String newSessionId){
+		for (DownloadRequest request: getDownloadRequestBySessionId(oldSessionId)){
+			request.setSessionId(newSessionId);
+		}
+		for (ImageRequest request: getImageRequestBySessionId(oldSessionId)){
+			request.setSessionId(newSessionId);
+		}
+	}
+
 	@Override
 	public synchronized void removeRequestsBySessionId(String sessionId){
 		removeImageRequestsBySessionId(sessionId);

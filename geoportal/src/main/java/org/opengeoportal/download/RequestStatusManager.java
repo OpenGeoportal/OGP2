@@ -10,6 +10,9 @@ public interface RequestStatusManager {
 
 	void removeRequestsBySessionId(String sessionId);
 
+	/** For when a session gets a new id, e.g. at login. */
+	void moveRequestsToSession(String oldSessionId, String newSessionId);
+
 	DownloadRequest getDownloadRequest(UUID requestId);
 
 	void addImageRequest(UUID requestId, String sessionId,

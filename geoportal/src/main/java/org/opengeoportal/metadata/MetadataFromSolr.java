@@ -43,7 +43,6 @@ public class MetadataFromSolr implements MetadataRetriever {
 	private final XmlParserFactory xmlParserFactory;
 
 
-	private DocumentBuilder builder;
 
 	@Value("${stylesheet.fgdc}")
 	private Resource fgdcStyleSheet;
@@ -68,15 +67,6 @@ public class MetadataFromSolr implements MetadataRetriever {
 		this.searchService = searchService;
 		this.cachingTransformerProvider = cachingTransformerProvider;
 		this.xmlParserFactory = xmlParserFactory;
-	}
-
-	@PostConstruct
-	public void init() throws ParserConfigurationException, TransformerConfigurationException, IOException {
-		// Create a factory
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		factory.setValidating(false);  // dtd isn't always available; would be nice to attempt to validate
-		factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-		builder = factory.newDocumentBuilder();
 	}
 
 	/**
@@ -151,17 +141,19 @@ public class MetadataFromSolr implements MetadataRetriever {
 	 * @throws Exception
 	 */
 	@Override
-	public File getXMLFile(String metadataLayerName, File xmlFile) throws LayerNotFoundException, MetadataParsingException {
+	public File getXMLFile(String layerId, File xmlFile) throws LayerNotFoundException, MetadataParsingException {
 
-		try (OutputStream xmlFileOutputStream = new FileOutputStream(xmlFile)){
-			String xmlString = this.getXMLStringFromSolr(metadataLayerName, "Name");
-			if (xmlString.isEmpty()) {
-				return null;
+		try {
+			// by LayerId: layer names repeat across institutions
+			String xmlString = this.getXMLStringFromSolr(layerId, "LayerId");
+			if (xmlString == null || xmlString.isEmpty()) {
+				throw new LayerNotFoundException("No metadata for layer " + layerId);
 			}
 			xmlString = this.filterXMLString(xmlString);
-
-			//write this string to a file
-			new PrintStream(xmlFileOutputStream).print(xmlString);
+			try (OutputStream xmlFileOutputStream = new FileOutputStream(xmlFile)) {
+				//write this string to a file
+				new PrintStream(xmlFileOutputStream).print(xmlString);
+			}
 			return xmlFile;
 		} catch (ParserConfigurationException | TransformerException | SAXException e) {
 			e.printStackTrace();

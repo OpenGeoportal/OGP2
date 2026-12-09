@@ -1,5 +1,6 @@
 package org.opengeoportal.security;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -88,6 +89,20 @@ class WebSecurityConfigTest {
         // Past the security filter, an unmapped path gives 404 instead of the anonymous 403.
         mockMvc.perform(get("/restricted/no-such-page").session(session))
                 .andExpect(status().isNotFound());
+    }
+
+    /** Session fixation: a session id handed out before login must not become an authenticated one. */
+    @Test
+    void loginGivesTheSessionANewId() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String idBeforeLogin = session.getId();
+
+        mockMvc.perform(post("/login").session(session).with(csrf())
+                        .param("username", "ogpuser")
+                        .param("password", "pachyderm"))
+                .andExpect(jsonPath("$.authenticated").value(true));
+
+        assertNotEquals(idBeforeLogin, session.getId());
     }
 
     @Test

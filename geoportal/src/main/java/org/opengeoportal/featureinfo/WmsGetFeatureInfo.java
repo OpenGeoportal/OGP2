@@ -11,6 +11,7 @@ import org.opengeoportal.config.proxy.InternalServerMapping;
 import org.opengeoportal.config.proxy.ProxyConfigRetriever;
 import org.opengeoportal.featureinfo.exception.FeatureInfoException;
 import org.opengeoportal.http.HttpRequester;
+import org.opengeoportal.http.HttpResult;
 import org.opengeoportal.utilities.LocationFieldUtils;
 import org.opengeoportal.utilities.OgpUtils;
 
@@ -102,9 +103,9 @@ public class WmsGetFeatureInfo extends AbstractFeatureInfo implements FeatureInf
 
     protected List<Map<String, String>> handleFeatureInfo(String url,
                                                           Map<String, String> query) throws FeatureInfoException, IOException {
-        InputStream response = getWmsHtml(url, query);
-
-        return processWmsHtmlResponse(response);
+        try (InputStream response = getWmsHtml(url, query)) {
+            return processWmsHtmlResponse(response);
+        }
 
     }
 
@@ -130,20 +131,21 @@ public class WmsGetFeatureInfo extends AbstractFeatureInfo implements FeatureInf
         } catch (ConfigException e) {
             logger.warn(e.getMessage());
         }
-        InputStream response;
+        HttpResult response;
         if (proxyConfigRetriever.hasProxy("wms", ogpRecord.getInstitution(), ogpRecord.getAccess()) &&
                 proxyConfigRetriever.hasCredentials(sm)){
             response =  httpRequester.sendRequest(url, queryString, "GET", "text/xml", sm.getUsername(), sm.getPassword());
         } else {
             response = httpRequester.sendRequest(url, queryString, "GET", "text/xml");
         }
-        String returnedContentType = httpRequester.getContentType();
+        String returnedContentType = response.contentType();
         logger.debug("returned content type: " + returnedContentType);
         if (!returnedContentType.toLowerCase().contains("html")) {
+            response.close();
             throw new FeatureInfoException("Unable to parse response");
         }
 
-        return response;
+        return response.body();
     }
 
     /**

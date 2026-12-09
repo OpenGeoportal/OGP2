@@ -8,6 +8,7 @@ import java.util.concurrent.Future;
 
 import org.apache.commons.io.FileUtils;
 import org.opengeoportal.http.HttpRequester;
+import org.opengeoportal.http.HttpResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,11 +35,12 @@ public class ImageDownloaderImpl implements ImageDownloader {
 		
 		String query = imageLocation.getQuery();
 		String base = imageLocation.toString().replace(query, "");
-		try (InputStream is = this.httpRequester.sendRequest(base, query, "GET", "text/xml")) {
+		try (HttpResult result = this.httpRequester.sendRequest(base, query, "GET", "text/xml")) {
+			InputStream is = result.body();
 
 			File tempFile = File.createTempFile("img", ".png");
 
-			String contentType = this.httpRequester.getContentType();
+			String contentType = result.contentType();
 			logger.debug(contentType);
 			if (contentType.toLowerCase().contains("png")){
 				FileUtils.copyInputStreamToFile(is, tempFile);
@@ -63,12 +65,13 @@ public class ImageDownloaderImpl implements ImageDownloader {
 
 		String query = imageLocation.getQuery();
 		String base = imageLocation.toString().replace(query, "");
-		try (InputStream is = this.httpRequester.sendRequest(base, query, "GET",
+		try (HttpResult result = this.httpRequester.sendRequest(base, query, "GET",
 				"text/xml", username, password)) {
+			InputStream is = result.body();
 
 			File tempFile = File.createTempFile("img", ".png");
 
-			String contentType = this.httpRequester.getContentType();
+			String contentType = result.contentType();
 			logger.debug(contentType);
 			if (contentType.toLowerCase().contains("png")){
 				FileUtils.copyInputStreamToFile(is, tempFile);

@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.solr.client.solrj.SolrQuery;
 import org.opengeoportal.search.exception.LayerNotFoundException;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -39,6 +40,8 @@ public class StubSearchClientConfig {
             return results.getMetadata();
         });
         when(client.termSearch(any(), any())).thenReturn(new ArrayList<>());
+        // a real query object, as the real client builds, so callers can add to it
+        when(client.buildSimpleParams(any(), any())).thenAnswer(invocation -> new SolrQuery(invocation.getArgument(0, String.class)));
         return client;
     }
 }

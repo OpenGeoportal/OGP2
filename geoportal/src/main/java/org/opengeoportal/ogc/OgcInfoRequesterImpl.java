@@ -9,6 +9,7 @@ import org.opengeoportal.config.proxy.ProxyConfigRetriever;
 import org.opengeoportal.search.OGPRecord;
 import org.opengeoportal.utilities.OgpUtils;
 import org.opengeoportal.http.HttpRequester;
+import org.opengeoportal.http.HttpResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,7 +50,7 @@ public class OgcInfoRequesterImpl implements OgcInfoRequester {
 		this.proxyConfigRetriever = proxyConfigRetriever;
 	}
 
-	private InputStream sendRequest(String url, OGPRecord ogpRecord) throws Exception, ConfigException {
+	private HttpResult sendRequest(String url, OGPRecord ogpRecord) throws Exception, ConfigException {
 		String layerName = OgpUtils.getLayerNameNS(ogpRecord.getWorkspaceName(), ogpRecord.getName());
 
 		String request = ogcInfoRequest.createRequest(layerName);
@@ -73,11 +74,11 @@ public class OgcInfoRequesterImpl implements OgcInfoRequester {
 
 	public OwsInfo getOwsInfo(OGPRecord ogpRecord, String url) throws Exception{
 
-		try (InputStream inputStream = sendRequest(url, ogpRecord)){
-
-			int status = httpRequester.getStatus();
+		try (HttpResult result = sendRequest(url, ogpRecord)){
+			InputStream inputStream = result.body();
+			int status = result.status();
 			if (status == 200) {
-				String contentType = httpRequester.getContentType().toLowerCase();
+				String contentType = result.contentType().toLowerCase();
 				logger.info(contentType);
 				Boolean contentMatch = contentType.toLowerCase().contains("xml");
 				if (!contentMatch) {

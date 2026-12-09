@@ -68,6 +68,10 @@ public class ImageCompositorImpl implements ImageCompositor {
 				
 				//now we have everything we need to create a request
 				//this needs to be done for each image received
+				if (layerImage.getImageFileFuture() == null) {
+					// never requested (no URL, or the request failed); already marked FAILED
+					continue;
+				}
 				File imgFile = null;
 				try {
 					imgFile = layerImage.getImageFileFuture().get(4, TimeUnit.MINUTES);

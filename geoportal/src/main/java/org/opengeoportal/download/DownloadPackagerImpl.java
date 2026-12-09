@@ -55,8 +55,8 @@ public class DownloadPackagerImpl implements DownloadPackager {
 	public Future<Boolean> packageFiles(UUID requestId) throws DownloadPackagingException {
 		//first determine if all requests are complete
 		DownloadRequest downloadRequest = requestStatusManager.getDownloadRequest(requestId);
-		if (!downloadRequest.isReadyForPackaging()){
-			logger.debug("Request is not yet complete; not ready to package.");
+		if (!downloadRequest.claimPackaging()){
+			logger.debug("Request is not yet complete, or another thread is packaging it.");
 			return CompletableFuture.completedFuture(false);
 		}
 		List<LayerRequest> layerList = new ArrayList<LayerRequest>();
@@ -136,7 +136,7 @@ public class DownloadPackagerImpl implements DownloadPackager {
 		}
 
 		try {
-			layer.downloadedFiles.add(this.metadataRetriever.getXMLFile(layer.getLayerInfo().getName(), xmlFile));
+			layer.downloadedFiles.add(this.metadataRetriever.getXMLFile(layer.getLayerInfo().getLayerId(), xmlFile));
 		} catch (Exception e) {
 			//couldn't get the metadata, but don't kill the download
 			logger.error(e.getMessage());

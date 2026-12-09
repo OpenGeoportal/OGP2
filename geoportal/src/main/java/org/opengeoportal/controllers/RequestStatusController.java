@@ -28,8 +28,6 @@ public class RequestStatusController {
 
 	private final RequestStatusManager requestStatusManager;
 	final Logger logger = LoggerFactory.getLogger(this.getClass());
-	private List<DownloadRequest> downloadRequests; 
-	private List<ImageRequest> imageRequests;
 
 	@Autowired
 	public RequestStatusController(RequestStatusManager requestStatusManager) {
@@ -51,14 +49,15 @@ public class RequestStatusController {
 		if (requestIdsArr.length == 0){
 			throw new IOException("Request Ids required.");
 		}
-		this.downloadRequests = new ArrayList<DownloadRequest>();
-		this.imageRequests = new ArrayList<ImageRequest>();
+		// locals, not fields: this controller is shared by every request
+		List<DownloadRequest> downloadRequests = new ArrayList<DownloadRequest>();
+		List<ImageRequest> imageRequests = new ArrayList<ImageRequest>();
 
 		for (String requestId: requestIdsArr){
 			try {
 				DownloadRequest dlRequest = requestStatusManager.getDownloadRequest(UUID.fromString(requestId));
 				if (dlRequest != null){
-					this.downloadRequests.add(dlRequest);
+					downloadRequests.add(dlRequest);
 				}
 			} catch (Exception e){
 				//e.printStackTrace();
@@ -66,15 +65,15 @@ public class RequestStatusController {
 			try {
 				ImageRequest imRequest = requestStatusManager.getImageRequest(UUID.fromString(requestId));
 				if (imRequest != null){
-					this.imageRequests.add(imRequest);
+					imageRequests.add(imRequest);
 				}
 			} catch (Exception e){
 				//e.printStackTrace();
 			}
 
 		}
-		if ((this.downloadRequests.size() + this.imageRequests.size()) > 0){
-			return getRequestStatus();
+		if ((downloadRequests.size() + imageRequests.size()) > 0){
+			return getRequestStatus(downloadRequests, imageRequests);
 		} else {
 			logger.error("no requests found");
 			//should this throw an exception or just return an empty response?
@@ -82,7 +81,7 @@ public class RequestStatusController {
 		}
 	}
 	
-	private RequestStatus getRequestStatus(){
+	private RequestStatus getRequestStatus(List<DownloadRequest> downloadRequests, List<ImageRequest> imageRequests){
 		logger.debug("Creating RequestStatus object");
 		RequestStatus requestStatus = new RequestStatus();
 		//logger.info("download requests size: " + Integer.toString(downloadRequests.size()));

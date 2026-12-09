@@ -1,6 +1,7 @@
 package org.opengeoportal.http.httpclient;
 
 import org.opengeoportal.http.HttpRequester;
+import org.opengeoportal.http.HttpResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,16 +11,12 @@ import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.http.HttpClient;
-import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
 
 public class HttpClientHttpRequester implements HttpRequester {
     final Logger logger = LoggerFactory.getLogger(HttpClientHttpRequester.class);
-
-    private int status = -1;
-    private HttpHeaders headers;
 
     final HttpClientHelper httpClientHelper;
 
@@ -29,7 +26,7 @@ public class HttpClientHttpRequester implements HttpRequester {
 
 
     @Override
-    public InputStream sendRequest(String serviceURL,
+    public HttpResult sendRequest(String serviceURL,
                                    String requestString,
                                    String requestMethod,
                                    String contentType,
@@ -76,63 +73,24 @@ public class HttpClientHttpRequester implements HttpRequester {
     }
 
     @Override
-    public InputStream sendRequest(String serviceURL, String requestString, String requestMethod, String contentType) throws IOException {
+    public HttpResult sendRequest(String serviceURL, String requestString, String requestMethod, String contentType) throws IOException {
         return sendRequest(serviceURL, requestString, requestMethod, contentType, "", "");
     }
 
 
-    private InputStream getResponse(HttpClient httpClient, HttpRequest request) throws IOException, InterruptedException {
+    private HttpResult getResponse(HttpClient httpClient, HttpRequest request) throws IOException, InterruptedException {
         HttpResponse<InputStream> response = httpClient
                 .send(request, HttpResponse.BodyHandlers.ofInputStream());
 
         int statusCode = response.statusCode();
-
-        setStatus(response.statusCode());
-
         if (statusCode != 200){
             logger.warn("Server responded with: " + Integer.toString(statusCode));
         }
 
-        setHeaders(response.headers());
-        return response.body();
+        return new HttpResult(statusCode, response.headers(), response.body());
     }
 
 
-
-    @Override
-    public String getContentType() {
-        try {
-            return getHeaderValue("Content-Type");
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return "";
-    }
-
-    @Override
-    public String getHeaderValue(String headerName) throws Exception {
-        if (headers == null) {
-            return "";
-        }
-        return headers.firstValue(headerName).orElse("");
-    }
-
-    @Override
-    public int getStatus() {
-        return status;
-    }
-
-    public void setStatus(int status){
-        this.status = status;
-    }
-
-    public HttpHeaders getHeaders() {
-        return headers;
-    }
-
-    public void setHeaders(HttpHeaders headers) {
-        this.headers = headers;
-    }
 
     private Boolean checkUrl(String url) {
         try{

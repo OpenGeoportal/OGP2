@@ -30,17 +30,21 @@ public class SearchServiceImpl implements SearchService {
 
     @Override
     public List<? extends OGPRecord> findRecordsById(List<String> layerIds) throws SearchServerException {
-        String queryString = searchClient.createLayerIdQueryString(layerIds);
-        PortalSearchResponse psr = searchClient.ogpRecordSearch(searchClient.buildSimpleParams(queryString, OGPRecord.getFieldList()));
-        return psr.getDocs();
+        return searchClient.ogpRecordSearch(buildLayerIdQuery(layerIds)).getDocs();
     }
 
     @Override
     @PostFilter("hasPermission(filterObject, 'download')")
     public List<? extends OGPRecord> findAllowedRecordsById(List<String> layerIds) throws SearchServerException {
+        return searchClient.ogpRecordSearch(buildLayerIdQuery(layerIds)).getDocs();
+    }
+
+    /** Asks for as many rows as there are ids; otherwise Solr returns its default of 10. */
+    private SolrQuery buildLayerIdQuery(List<String> layerIds) {
         String queryString = searchClient.createLayerIdQueryString(layerIds);
-        PortalSearchResponse psr = searchClient.ogpRecordSearch(searchClient.buildSimpleParams(queryString, OGPRecord.getFieldList()));
-        return psr.getDocs();
+        SolrQuery query = searchClient.buildSimpleParams(queryString, OGPRecord.getFieldList());
+        query.setRows(Math.max(layerIds.size(), 1));
+        return query;
     }
 
     @Override

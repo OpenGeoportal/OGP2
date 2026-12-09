@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
 import javax.xml.parsers.DocumentBuilder;
+import org.opengeoportal.utilities.OgpXmlUtils;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.xpath.XPathFactory;
@@ -22,54 +23,30 @@ public class XmlParserFactory {
     //private ApplicationContext applicationContext;
 
     final Logger logger = LoggerFactory.getLogger(this.getClass());
-    private XPathFactory xpathFactory;
-    private DocumentBuilder documentBuilder = null;
 
-    XmlParserFactory() {
-        xpathFactory = XPathFactory.newInstance();
-    }
+    // Neither factory is thread-safe and this bean is shared, so each parser gets its own
+    // DocumentBuilder, and each thread its own XPathFactory.
+    private final DocumentBuilderFactory documentBuilderFactory;
+    private final ThreadLocal<XPathFactory> xpathFactory = ThreadLocal.withInitial(XPathFactory::newInstance);
 
-    /**
-     * Creates the DocumentBuilder or resets it if it has already been created.
-     *
-     * @throws ParserConfigurationException
-     */
-    @PostConstruct
-    void initDocumentBuilder() throws ParserConfigurationException {
-        if (documentBuilder == null) {
-            DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory
-                    .newInstance();
-
-            documentBuilderFactory.setValidating(false); // dtd isn't always
-            // available; would
-            // be nice to
-            // attempt to
-            // validate
-            documentBuilderFactory
-                    .setFeature(
-                            "http://apache.org/xml/features/nonvalidating/load-external-dtd",
-                            false);
-            documentBuilderFactory.setNamespaceAware(true);
-
-            // Use document builder factory
-            documentBuilder = documentBuilderFactory.newDocumentBuilder();
-        } else {
-            documentBuilder.reset();
-        }
-
+    XmlParserFactory() throws ParserConfigurationException {
+        documentBuilderFactory = OgpXmlUtils.newDocumentBuilderFactory();
     }
 
     /**
      * creates, initializes, and returns the XmlParser
      *
      * @return XmlParser
-     * @throws Exception
+     * @throws ParserConfigurationException
      */
     public XmlParser getParser() throws ParserConfigurationException {
         logger.debug("Getting xml parser instance...");
         XmlParser parser = new XmlParserImpl();
-        parser.setXPathFactory(xpathFactory);
-        initDocumentBuilder();
+        parser.setXPathFactory(xpathFactory.get());
+        DocumentBuilder documentBuilder;
+        synchronized (documentBuilderFactory) {
+            documentBuilder = documentBuilderFactory.newDocumentBuilder();
+        }
         parser.setDocumentBuilder(documentBuilder);
         return parser;
     }
