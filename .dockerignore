@@ -1,4 +1,6 @@
-# Only geoportal/pom.xml and geoportal/src go into the image build.
+# Only geoportal/pom.xml, geoportal/src and the frontend build's sources go into the image build.
 *
 !geoportal/pom.xml
 !geoportal/src
+!geoportal/frontend
+geoportal/frontend/node_modules

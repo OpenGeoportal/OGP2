@@ -1,0 +1,13 @@
+{
+  "name": "opengeoportal-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "lightningcss": "1.33.0",
+    "source-map-js": "1.3.0",
+    "vite": "8.4.0"
+  }
+}

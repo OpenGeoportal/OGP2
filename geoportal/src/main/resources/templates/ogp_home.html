@@ -60,78 +60,14 @@
         };
     </script>
 
-    <!-- Application styles and scripts, in the order wro4j used to bundle them -->
-    <link rel="stylesheet" href="css/structure.css" type="text/css" />
-    <link rel="stylesheet" href="css/header.css" type="text/css" />
-    <link rel="stylesheet" href="css/google.css" type="text/css" />
-    <link rel="stylesheet" href="css/mapDiv.css" type="text/css" />
-    <link rel="stylesheet" href="css/footer.css" type="text/css" />
-    <link rel="stylesheet" href="css/icons.css" type="text/css" />
-    <link rel="stylesheet" href="css/dialogs.css" type="text/css" />
-    <link rel="stylesheet" href="css/spinner.css" type="text/css" />
-    <link rel="stylesheet" href="css/dropdown.css" type="text/css" />
-    <link rel="stylesheet" href="css/infoBubble.css" type="text/css" />
-    <link rel="stylesheet" href="css/search.css" type="text/css" />
-    <link rel="stylesheet" href="css/layerTable.css" type="text/css" />
-    <link rel="stylesheet" href="css/previewControls.css" type="text/css" />
-    <link rel="stylesheet" href="css/attributeInfo.css" type="text/css" />
-    <link rel="stylesheet" href="css/metadata.css" type="text/css" />
+    <!-- Application styles and scripts, bundled by the Vite build in frontend/ (see legacy-assets.js
+         for the files and their order). @{} adds a content hash to the URL, so browsers fetch a new
+         bundle whenever it changes. -->
+    <link rel="stylesheet" th:href="@{/dist/ogp.css}" type="text/css" />
     <!-- Site-specific overrides, served from ogp.localResources when present -->
     <link rel="stylesheet" href="local/local.css" type="text/css" />
 
-    <script src="javascript/models/config.js"></script>
-    <script src="javascript/utility.js"></script>
-    <script src="javascript/templates/template.js"></script>
-    <script src="javascript/analytics.js"></script>
-    <script src="javascript/commonControls.js"></script>
-    <script src="javascript/geocoder.js"></script>
-    <script src="javascript/metadata.js"></script>
-    <script src="javascript/tableItems.js"></script>
-    <script src="javascript/models/facetModel.js"></script>
-    <script src="javascript/models/resultItem.js"></script>
-    <script src="javascript/models/basemapModel.js"></script>
-    <script src="javascript/models/tableConfig.js"></script>
-    <script src="javascript/models/tableLayerSettings.js"></script>
-    <script src="javascript/models/tableSortSettings.js"></script>
-    <script src="javascript/models/protocolAwareModel.js"></script>
-    <script src="javascript/models/previewedLayers.js"></script>
-    <script src="javascript/models/cartCollection.js"></script>
-    <script src="javascript/models/downloadQueue.js"></script>
-    <script src="javascript/models/loadIndicator.js"></script>
-    <script src="javascript/models/userModel.js"></script>
-    <script src="javascript/views/loginView.js"></script>
-    <script src="javascript/models/appSettings.js"></script>
-    <script src="javascript/models/queryModel.js"></script>
-    <script src="javascript/models/leftPanelModel.js"></script>
-    <script src="javascript/views/selectBoxes.js"></script>
-    <script src="javascript/views/mapLoadIndicator.js"></script>
-    <script src="javascript/views/layerRow.js"></script>
-    <script src="javascript/views/layerTable.js"></script>
-    <script src="javascript/views/cartHeader.js"></script>
-    <script src="javascript/views/cartRow.js"></script>
-    <script src="javascript/views/cartTable.js"></script>
-    <script src="javascript/views/leftPanel.js"></script>
-    <script src="javascript/models/externalPreviewWindowsCollection.js"></script>
-    <script src="javascript/views/abstractCartAction.js"></script>
-    <script src="javascript/views/downloadRequestView.js"></script>
-    <script src="javascript/views/download.js"></script>
-    <script src="javascript/views/shareCart.js"></script>
-    <script src="javascript/views/mapIt.js"></script>
-    <script src="javascript/views/dynamicWebServices.js"></script>
-    <script src="javascript/views/search.js"></script>
-    <script src="javascript/views/colorPicker.js"></script>
-    <script src="javascript/views/previewControls.js"></script>
-    <script src="javascript/views/previewedLayersRow.js"></script>
-    <script src="javascript/views/previewedLayersTable.js"></script>
-    <script src="javascript/views/searchResultsRow.js"></script>
-    <script src="javascript/views/searchResultsTable.js"></script>
-    <script src="javascript/models/featureInfoModel.js"></script>
-    <script src="javascript/views/featureInfoView.js"></script>
-    <script src="javascript/mapDiv.js"></script>
-    <script src="javascript/userInterface.js"></script>
-    <script src="javascript/userState.js"></script>
-    <script src="javascript/bootstrapModels.js"></script>
-    <script src="javascript/main.js"></script>
+    <script th:src="@{/dist/ogp.js}"></script>
 
 </head>
 <body>

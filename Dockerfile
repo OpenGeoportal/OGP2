@@ -13,8 +13,10 @@ FROM docker.io/library/maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY geoportal/pom.xml .
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q dependency:go-offline
+COPY geoportal/frontend ./frontend
 COPY geoportal/src ./src
-RUN --mount=type=cache,target=/root/.m2 mvn -B -q -DskipTests package
+# The build also installs Node (cached in .m2) and runs the Vite build in frontend/.
+RUN --mount=type=cache,target=/root/.m2 --mount=type=cache,target=/root/.npm mvn -B -q -DskipTests package
 
 FROM docker.io/library/eclipse-temurin:21-jre
 

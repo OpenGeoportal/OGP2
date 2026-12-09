@@ -22,7 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * Every local stylesheet and script the home page links to must be served, so a moved or renamed
  * file shows up as a test failure instead of a broken page. File names must match exactly: macOS
- * ignores case, but the jar and Linux servers don't.
+ * ignores case, but the jar and Linux servers don't. The application's own CSS and JavaScript come
+ * from the Vite bundles in dist/, which Maven builds before the tests run.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -32,7 +33,10 @@ class HomePageAssetsTest {
     /** Classpath directories the test profile serves static files from. */
     private static final List<String> STATIC_ROOTS = List.of("static/", "local_resources/");
 
-    private static final Pattern LOCAL_ASSET = Pattern.compile("(?:href|src)=\"((?:css|javascript|local)/[^\"]+)\"");
+    private static final Pattern LOCAL_ASSET = Pattern.compile("(?:href|src)=\"/?((?:css|javascript|local|dist)/[^\"]+)\"");
+
+    /** A bundle URL with the content hash the resource chain adds, e.g. dist/ogp-0123abcd.js. */
+    private static final Pattern VERSIONED_BUNDLE = Pattern.compile("dist/ogp-[0-9a-f]{32}\\.(css|js)");
 
     @Autowired
     MockMvc mockMvc;
@@ -48,11 +52,17 @@ class HomePageAssetsTest {
         while (matcher.find()) {
             assets.add(matcher.group(1));
         }
-        assertTrue(assets.size() > 60, "expected the home page to link the application assets, found " + assets);
+        assertTrue(assets.size() > 10, "expected the home page to link its libraries and bundles, found " + assets);
+
+        List<String> bundles = assets.stream().filter(asset -> asset.startsWith("dist/")).toList();
+        assertTrue(bundles.size() == 2 && bundles.stream().allMatch(b -> VERSIONED_BUNDLE.matcher(b).matches()),
+                "expected ogp.css and ogp.js with a content hash, found " + bundles);
 
         for (String asset : assets) {
             mockMvc.perform(get("/" + asset)).andExpect(status().isOk());
-            assertTrue(existsWithExactName(asset), "no file named exactly " + asset + " (check its case)");
+            // the hash is only in the URL; the file itself is dist/ogp.js
+            String fileName = asset.replaceFirst("^(dist/ogp)-[0-9a-f]{32}(\\.\\w+)$", "$1$2");
+            assertTrue(existsWithExactName(fileName), "no file named exactly " + fileName + " (check its case)");
         }
     }
 
