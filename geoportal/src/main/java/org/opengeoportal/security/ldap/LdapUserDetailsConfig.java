@@ -2,8 +2,6 @@ package org.opengeoportal.security.ldap;
 
 import java.util.*;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,30 +15,15 @@ import org.springframework.security.ldap.userdetails.UserDetailsContextMapper;
 
 @Configuration
 public class LdapUserDetailsConfig {
-	@Value("${login.ldap.admins:")
+	/** Comma-separated usernames that get ROLE_ADMIN in addition to ROLE_USER. */
+	@Value("${login.ldap.admins:}")
 	String admins;
 
 	@Bean("ogpUserDetailsContextMapper")
 	public UserDetailsContextMapper userDetailsContextMapper() {
+		Set<String> adminNames = parseAdminNames(admins);
+
 		return new LdapUserDetailsMapper() {
-			private String admins;
-			private List<String> adminList = new ArrayList<>();
-
-			final Logger logger = LoggerFactory.getLogger(this.getClass());
-
-			public void setAdmins(){
-				if (!admins.isBlank()){
-					adminList = List.of(admins.replace(" ", "").split(","));
-				}
-			}
-
-			private Boolean isAdmin(String username){
-				if (adminList == null) {
-					setAdmins();
-				}
-				return adminList.contains(username.toLowerCase());
-			}
-
 			@Override
 			public UserDetails mapUserFromContext( DirContextOperations ctx, String username, Collection<? extends GrantedAuthority> authority ){
 
@@ -49,19 +32,28 @@ public class LdapUserDetailsConfig {
 				Set<GrantedAuthority> authorities = new HashSet<GrantedAuthority>();
 				authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
 
-				if(isAdmin(originalUser.getUsername())){
+				if (adminNames.contains(originalUser.getUsername().toLowerCase(Locale.ROOT))){
 					authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
 				}
-				//logger.debug(originalUser.getUsername());
-				//logger.debug(originalUser.getPassword());
-				//logger.debug(authorities.toString());
 
 				// create a new user with applied authorities
-				User newUser = new User(originalUser.getUsername(), "password", authorities);
-
-				return newUser;
+				return new User(originalUser.getUsername(), "password", authorities);
 			}
 		};
+	}
+
+	static Set<String> parseAdminNames(String commaSeparated) {
+		Set<String> names = new HashSet<>();
+		if (commaSeparated == null) {
+			return names;
+		}
+		for (String name : commaSeparated.split(",")) {
+			String trimmed = name.trim().toLowerCase(Locale.ROOT);
+			if (!trimmed.isEmpty()) {
+				names.add(trimmed);
+			}
+		}
+		return names;
 	}
 
 }

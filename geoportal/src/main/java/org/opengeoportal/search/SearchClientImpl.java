@@ -74,7 +74,6 @@ class SearchClientImpl implements SearchClient {
             e.printStackTrace();
             throw new SearchServerException("The search failed.");
         }
-        assert response != null;
         SolrDocumentList results = response.getResults();
         int numFound = (int) results.getNumFound();
         int start = (int) results.getStart();
@@ -103,7 +102,6 @@ class SearchClientImpl implements SearchClient {
             e.printStackTrace();
             throw new SearchServerException("The search failed.");
         }
-        assert response != null;
         final List<MetadataRecord> recordList = response.getBeans(MetadataRecord.class);
 
         if (recordList.isEmpty()){

@@ -41,9 +41,11 @@ public class DownloadDirectoryTester {
         File downloadDirectory = directoryRetriever.getDownloadDirectory();
 
         logger.info("Download directory is: " + downloadDirectory.getAbsolutePath());
-        assert downloadDirectory.isDirectory();
-        assert downloadDirectory.canRead();
-        assert downloadDirectory.canWrite();
+        if (!downloadDirectory.isDirectory() || !downloadDirectory.canRead() || !downloadDirectory.canWrite()) {
+            logger.error("Download directory " + downloadDirectory.getAbsolutePath()
+                    + " is not a readable and writable directory; downloads will fail.");
+            return;
+        }
 
         try {
             File testFile = OgpFileUtils.createNewFileFromDownload("test", "application/zip", downloadDirectory);
